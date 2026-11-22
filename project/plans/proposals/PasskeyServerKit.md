@@ -5,6 +5,8 @@
 **Master Plan Reference:** SwiftWebAuthn master plan (a verifier, by design not a server); SwiftIdentity master plan (*who is asking*, not what they may do); `ijs-dashboard-server` master plan, rollout 4b (passkey sign-in).
 **Why here:** the proposal sits beside SwiftWebAuthn because that package's own docs name the seam this fills: it *"declines to own where a challenge is stored"* and leaves *"single use"* to the caller. It does not belong **in** SwiftWebAuthn (§14).
 
+**Addendum 2026-11-21 (owner: "yes to all of it").** (1) **This kit is scheduled next**: SwiftOAuthServer's consent sign-in and SwiftPushHub's AdminFromInbox both wait on it, and so does the MCP servers' move off a typed secret. (2) **VaultMCP's web view is a further donor** (§2 table). (3) **A second relying-party ID is in play.** A browser page can only use its own host, or a registrable-domain suffix of it, as the RP ID, so the owner's MCP servers on `roseclub.org:90xx` cannot use `keepitfun.biz`; they use `roseclub.org` (the dashboard's `probe.roseclub.org` already does), and the vault at `vault.keepitfun.biz` uses `keepitfun.biz`. §5's choice stands for the native apps; it is not the only RP ID. The kit therefore must take the RP ID **per server**, not assume one, and a passkey is enrolled **once per RP ID**, not once per server. (4) **Consent sign-in needs an options route that takes a binding**: the challenge for a consent must be bound to that consent's client, redirect and CSRF token, so an assertion made for one approval cannot approve another. See Open Question 7.
+
 ---
 
 ## 1. Objective
@@ -21,6 +23,8 @@ Extract the code that hosts a WebAuthn passkey ceremony over HTTP (challenges, o
 | `FleetWatch/.../FleetPasskeys.swift`, `FleetRouter.swift` | a relying-party factory and a secure-context check; the rest in the router | 52 lines + routes |
 | `quality-gate-dashboard/.../RelyingParty.swift`, `PasskeyCeremony.swift` | the **client** side, its own copy (SwiftWebAuthnClient exists to replace it) | not counted here |
 | SwiftPushHub | nothing yet; remote admin (InboxChannels Phase 3) needs all of it | — |
+| `VaultMCP/Sources/VaultMCPWeb/` (added 2026-11-21) | its own `ChallengeStore` and `PasskeyFile` (a `PasskeyDirectory`), with passkeys shipped 2026-09-13. **File locations seen; not read, not compared with the dashboard's.** | not counted |
+| SwiftMCPServer, FleetWatch, SwiftPushHub, VaultMCP web: OAuth consent (added 2026-11-21) | none yet: each answers "who is approving this consent" differently (a secret on the page, a login with a secret or passkey, a passkey web login, nothing). `SwiftOAuthServer/project/plans/proposals/OwnerSignIn.md` makes the kit the way they all approve with a passkey. | — |
 
 **Workaround.** Each server writes its own. The donor's own comments show how much is easy to get wrong: a challenge is consumed *whether or not the answer verifies*; an enrolment code is redeemed when registration *begins*; the assertion's user handle is **not** trusted (it is unsigned and client-chosen); Apple's synced passkeys report a counter of zero for ever, so a stalled counter is refused only when the credential is not backed up; verification state is written to disk *before* the session exists. Every one of those is a decision someone made once, correctly, in one server.
 
@@ -201,6 +205,7 @@ N/A.
 4. ~~**Does the donor cap its challenge store and limiter?**~~ **Answered 2026-11-20 by reading `ChallengeStore.swift` and `RateLimiter.swift`; see §9.1.**
 5. **Linux:** required? (CI shows Linux green for swift-oauth; the donor's `FileLock` and file modes need checking.)
 6. **Realm and layout:** is `TenantLayout` injectable as it stands, or does the donor's on-disk layout need a small refactor first?
+7. **Where does the browser-side ceremony script live?** (added 2026-11-21) This kit lists routes and a store; the script a page runs (`navigator.credentials.create/get`, base64url handling, posting the result) was **not examined** in FleetWatch, VaultMCP web or the dashboard. If it is copied in each, the kit does not yet cover it, and a consent page needs one served script. To be read before the routes' shape is fixed.
 
 ## 17. Documentation Strategy
 
