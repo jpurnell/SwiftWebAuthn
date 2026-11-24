@@ -26,7 +26,7 @@ var package = Package(
     ],
     dependencies: [
         // ES256 and Ed25519 verification, and SHA-256 over client data and the RP ID.
-        .package(url: "https://github.com/apple/swift-crypto.git", from: "3.0.0"),
+        .package(url: "https://github.com/apple/swift-crypto.git", from: "5.1.2"),
         // Seeded generators for the test targets, and only for them. Absent from every
         // non-test target on purpose: reproducibility is `SplitMix64`'s guarantee, and
         // unpredictability is the contract of everything this package mints.
@@ -37,7 +37,7 @@ var package = Package(
         // consumers' lockfiles show. Pinned to a version rather than a branch: a branch dependency
         // gives a consumer no way to say which version it was built against, which the
         // dependency auditor says out loud.
-        .package(url: "https://github.com/jpurnell/swift-identity.git", from: "0.6.3"),
+        .package(url: "https://github.com/jpurnell/swift-identity.git", from: "0.11.0"),
     ],
     targets: [
         .target(

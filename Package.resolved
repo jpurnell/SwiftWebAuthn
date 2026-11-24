@@ -1,13 +1,13 @@
 {
-  "originHash" : "6c41e43439b918c2e6391419f08bcb9ab1f563d97b674cb7de3caa2c63a5926d",
+  "originHash" : "97a720e3a681583c63c23d5c33dab6371a823059b46c3751dae8c287e4aa8805",
   "pins" : [
     {
       "identity" : "swift-asn1",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-asn1.git",
       "state" : {
-        "revision" : "d9a5b37470adc940d22c3bcd5ca6953a516b727f",
-        "version" : "1.7.2"
+        "revision" : "97fd57437fc94cfa6b62f2b8f84c50f433534e17",
+        "version" : "1.7.5"
       }
     },
     {
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-crypto.git",
       "state" : {
-        "revision" : "95ba0316a9b733e92bb6b071255ff46263bbe7dc",
-        "version" : "3.15.1"
+        "revision" : "3280a5f72874d2f73bf25551bbb64f524c76d834",
+        "version" : "5.1.2"
       }
     },
     {
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/swift-identity.git",
       "state" : {
-        "revision" : "220d8e18daef5008f7aa88100b968d4bae1c6e21",
-        "version" : "0.6.3"
+        "revision" : "f572c3b76d14a2c3eed7f9ee5b1c7db80a978197",
+        "version" : "0.11.0"
       }
     },
     {

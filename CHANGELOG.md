@@ -7,6 +7,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-11-23
+
+### Changed
+- **swift-crypto minimum is now 5.1.2** (`from: "5.1.2"`; was `from: "3.0.0"`, which allowed only 3.x), and **swift-identity's minimum is now 0.11.0** (was 0.6.3), the first release that allows swift-crypto 5. A crypto release is usually a security fix, so the owner's rule is to stay current. **A package that depends on SwiftWebAuthn 0.3.0 must itself allow swift-crypto 5.1.2 or later.** No source or public API change; the tests pass on 5.1.2.
+
 ## [0.2.2] — 2026-11-11
 
 No API changes. The package now builds and passes its tests on Linux (112 tests on `swift:6.2-jammy`),
@@ -222,7 +227,8 @@ them skipped. Only the zero signature-counter path has met real hardware.
 
 The proposal came before the code, and the code came before this entry claimed anything.
 
-[Unreleased]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.2.2...HEAD
+[Unreleased]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.3.0...HEAD
+[0.3.0]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.2.2...0.3.0
 [0.2.2]: https://github.com/jpurnell/SwiftWebAuthn/releases/tag/0.2.2
 [0.2.1]: https://github.com/jpurnell/SwiftWebAuthn/releases/tag/0.2.1
 [0.2.0]: https://github.com/jpurnell/SwiftWebAuthn/releases/tag/0.2.0
