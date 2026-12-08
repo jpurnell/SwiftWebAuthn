@@ -41,8 +41,11 @@ password.
 - **Build System:** Swift Package Manager
 - **Testing:** Swift Testing framework
 - **Concurrency:** Swift 6 strict concurrency throughout
-- **`swift-crypto`** — every primitive. P-384, P-256 and Ed25519 verification, SHA-256. Nothing
+- **`swift-crypto`** (5.2.0 or later) — P-384, P-256 and Ed25519 verification, SHA-256. Nothing
   cryptographic is implemented in this package.
+- **SwiftSigning** (0.2.x) — ML-DSA-87 and ML-DSA-65 verification in the COSE format, and the
+  run-time answer to whether this process can verify ML-DSA. Its backport trait for Apple
+  operating systems before 26 is the root application's to enable, never this package's.
 - **`swift-docc-plugin`** — the documentation catalogue the gate requires.
 
 No CBOR dependency, deliberately: see Key Differentiators.
@@ -68,7 +71,8 @@ carrying the `SwiftIdentity` adapter (ADR-002).~~ That product shipped in 0.1.0 
 |------|---------|
 | `CBOR` | The decoded subset, and `Failure` — mostly a list of what is refused |
 | `COSEPublicKey` | A registered public key, stored in the form its verifier takes |
-| `COSEPublicKey.Algorithm` | ES384 (-35), ES256 (-7), EdDSA (-8), and `preferenceOrder`, the order they are offered in |
+| `COSEPublicKey.Algorithm` | ML-DSA-87 (-50), ML-DSA-65 (-49), ES384 (-35), ES256 (-7), EdDSA (-8); `preferenceOrder`, computed from what this process can verify, and `classicalPreferenceOrder` |
+| `RelyingParty.AlgorithmOffer` | `.postQuantumFirst` (the default) or `.classicalOnly`: what registration offers and accepts |
 | `AuthenticatorData` | The fixed-layout structure an authenticator signs over |
 | `AttestationObject` | `fmt`, `attStmt`, `authData`, plus the raw bytes a signature covers |
 | `CollectedClientData` | What the browser says the ceremony was, and the bytes it said it in |
@@ -120,6 +124,21 @@ bytes and re-encoding a parsed structure produces different ones.
    authenticator's support for ES384 has been verified. The order is a named, tested property
    (`Algorithm.preferenceOrder`), not the order the enum's cases are declared in. The reasons,
    with their sources, are in `cryptography-inventory.json`.
+8. **ML-DSA is offered first wherever it can be verified, and is on by default** (0.5.0). The
+   offer is asked of the process at run time, so that an algorithm is never offered that could
+   not then be verified; where it cannot be, the package behaves as 0.4.0. A relying party can
+   be pinned to the classical offer, which decides new credentials and never strands a stored
+   one. ML-DSA-65 is offered second so that an authenticator with 65 and not 87 does not fall to
+   an elliptic curve. ML-DSA-44 is not verified.
+9. **RFC 9964 is taken as sufficient for ML-DSA** (0.5.0), without a W3C or FIDO text. Web
+   Authentication defers to the COSE registry for algorithms, and RFC 9964 fixes the key, the
+   signature and the empty context string. The Future list said "not before Web Authentication
+   specifies it"; that bar was not met and this shipped anyway, on the owner's decision of
+   2026-12-08, because a shipping authenticator creates these credentials for sites that offer
+   them. If W3C or FIDO later specify something different, it is a new credential kind.
+10. **A process that cannot verify ML-DSA fails closed and says nothing more.** A stored ML-DSA
+    credential there loads, and a sign-in with it is the same error as a bad signature. Nothing
+    falls back to another algorithm.
 
 ---
 
@@ -134,6 +153,10 @@ bytes and re-encoding a parsed structure produces different ones.
       measured, RS256 refused by name
 - [x] **ES384** (0.4.0) — COSE -35 over P-384 with SHA-384, in both ceremonies, tested against
       keys and signatures made by OpenSSL rather than by this package
+- [x] **ML-DSA-87 and ML-DSA-65** (0.5.0) — COSE -50 and -49 as AKP keys, in both ceremonies
+      and in `packed` self attestation, tested against keys and signatures made by OpenSSL;
+      offered first where the process can verify them, with the offer, the unavailable branch
+      and the classical pin each tested by injection
 - [x] **The stored credential encoding is pinned** (0.4.0) — ES256 and EdDSA credentials as
       0.3.0 wrote them, read back and verified
 - [x] **Authenticator data** — fixed layout, flags, big-endian counter, attested credential
@@ -160,6 +183,13 @@ bytes and re-encoding a parsed structure produces different ones.
       against OpenSSL, which shows the arithmetic agrees with a second implementation and says
       nothing about what an authenticator sends. Which authenticators choose -35 when it is
       offered first is not known
+- [ ] **An ML-DSA ceremony captured from a real authenticator.** As for ES384: checked against
+      OpenSSL only. Which parameter set an authenticator chooses when -50 is offered first is
+      not known
+- [ ] **The external bar for ML-DSA**: the other implementations judged on the same ML-DSA bytes
+- [ ] **Linux with ML-DSA**: not built or tested
+- [ ] **Consumers that rebuild stored keys** must handle the two new algorithms before they
+      take 0.5.0; the CHANGELOG says what breaks
 
 ---
 
@@ -215,12 +245,23 @@ This principle is operationalized in the **Adversarial Review** step of `design_
 - Full `packed` / `tpm` / `apple-appattest` attestation, **only** if something needs to
   distinguish authenticator makes. Requires the FIDO Metadata Service and keeping it fresh.
 - RS256, only if a device requires it.
-- ML-DSA (COSE -48, -49, -50), not before Web Authentication specifies it. Level 3 does not
-  mention it; see `cryptography-inventory.json` for what was read and when.
+- ~~ML-DSA (COSE -48, -49, -50), not before Web Authentication specifies it. Level 3 does not
+  mention it; see `cryptography-inventory.json` for what was read and when.~~ -50 and -49
+  shipped in 0.5.0 (2026-12-08) **although that bar was not met**: Level 3 still does not mention
+  ML-DSA. The reasoning is decision 9. -48 (ML-DSA-44) remains unverified, and would need a
+  library that has it.
+- Removing ES256 and EdDSA from the offer, at the inventory's review date.
 
 ---
 
-**Last Updated:** 2026-12-08 — reconciled for 0.4.0: ES384 added to the technology stack, Key
+**Last Updated:** 2026-12-08 — reconciled for 0.5.0: SwiftSigning added to the technology
+stack with swift-crypto's new minimum; ML-DSA and `AlgorithmOffer` added to Key Types; decisions
+8 to 10 recorded; ML-DSA added to Current Status and four items to What's Next; the Future item
+that set a bar for ML-DSA struck through with a note that it shipped without the bar being met.
+Not reconciled in this pass, as before: the scaffold banner at the top of this file, and the
+external-bar items, which `HANDOFF.md` describes as done and this file still lists as open.
+
+Previously, 2026-12-08 — reconciled for 0.4.0: ES384 added to the technology stack, Key
 Types, Core Architectural Decisions (7) and Current Status; an ES384 capture from real hardware
 added to What's Next; ML-DSA recorded under Future; and the Module Structure sentence that still
 called `SwiftWebAuthnIdentity` planned struck through, since it shipped in 0.1.0. Not reconciled

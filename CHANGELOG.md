@@ -7,8 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-08
+
 ML-DSA passkeys are verified, and offered first wherever the running process can verify them.
-**Breaking for consumers and for hosts; read "What breaks" before upgrading.**
+**Breaking for consumers and for hosts; read "What breaks" before upgrading.** It is 0.5.0 and
+not 0.4.1 because `COSEPublicKey.Algorithm` gains cases and the offer changes; before 1.0 a
+breaking change belongs in the minor number.
 
 ### What breaks
 - **`COSEPublicKey.Algorithm` has two more cases**, `.mldsa87` (-50) and `.mldsa65` (-49). A
@@ -366,7 +370,8 @@ them skipped. Only the zero signature-counter path has met real hardware.
 
 The proposal came before the code, and the code came before this entry claimed anything.
 
-[Unreleased]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.4.0...HEAD
+[Unreleased]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.0...HEAD
+[0.5.0]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.2.2...0.3.0
 [0.2.2]: https://github.com/jpurnell/SwiftWebAuthn/releases/tag/0.2.2

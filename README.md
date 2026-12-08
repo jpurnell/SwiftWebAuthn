@@ -20,25 +20,65 @@ checks the specification's steps in order, and refuses everything it does not un
 
 ## Status
 
-**0.4.0: implemented and in use**, pre-1.0. Registration and authentication ceremonies are
-verified step by step from the W3C specification: CBOR and COSE parsing, ES384, ES256 and
-Ed25519, origin and RP ID checks, and signature-counter clone detection that reads the backup
-flags.
+**0.5.0: implemented and in use**, pre-1.0. Registration and authentication ceremonies are
+verified step by step from the W3C specification: CBOR and COSE parsing, ML-DSA-87, ML-DSA-65,
+ES384, ES256 and Ed25519, origin and RP ID checks, and signature-counter clone detection that
+reads the backup flags.
 
-Registration offers ES384 (COSE -35) first, then ES256 (-7), then EdDSA (-8); the authenticator
-chooses. RS256 is refused by name. ES384 is tested against keys and signatures made by OpenSSL;
-no ceremony from an authenticator that chose ES384 has been captured yet.
+Registration offers ML-DSA-87 (COSE -50) and ML-DSA-65 (-49) first **where the running process
+can verify ML-DSA**, then ES384 (-35), ES256 (-7) and EdDSA (-8); the authenticator chooses.
+RS256 is refused by name, and ML-DSA-44 is not verified.
+
+### ML-DSA passkeys
+
+- **The basis is RFC 9964**, which registers ML-DSA for COSE: key type AKP, the raw FIPS 204
+  public key, a raw signature, and an empty context string. It is the only normative basis. Web
+  Authentication Level 3 does not mention ML-DSA; it takes algorithm identifiers from the COSE
+  registry.
+- **Not verified against an authenticator.** ML-DSA and ES384 are tested against keys and
+  signatures made by OpenSSL. No ceremony from an authenticator that chose either has been
+  captured.
+- **Apple operating systems from 26:** offered and verified with no action.
+- **Apple operating systems before 26:** not offered, and the package behaves as 0.4.0 did,
+  unless the **root package of your application** turns on SwiftSigning's `BackportedMLDSA`
+  trait: a SwiftPM mirror for swift-crypto, a direct dependency on SwiftSigning with
+  `traits: ["BackportedMLDSA"]`, and swift-crypto resolved to a version that has the backported
+  types. Only a root package can do this. The steps, and how to check that they took, are in
+  SwiftSigning's README under "ML-DSA on Apple operating systems before 26".
+- **Where ML-DSA cannot be verified,** a stored ML-DSA credential still loads and every sign-in
+  with it fails, with the same error as a bad signature. Nothing falls back to another algorithm.
+- **Before you offer it, check your sizes.** A stored public key is up to 2,592 bytes (97 was the
+  most) and a signature up to 4,627 bytes, 6,170 characters in base64url, in every sign-in
+  request: request-body limits, columns, line-oriented stores and logs.
+- **Every node must agree.** The offer is decided per process. A person who registers an ML-DSA
+  passkey on a node that can verify it cannot sign in on a node that cannot.
+- **There is no way back** for a stored ML-DSA credential: 0.4.0 cannot read one.
+- **To keep the 0.4.0 offer:**
+
+  ```swift
+  let party = RelyingParty(
+      id: "example.com", name: "Example", origins: ["https://example.com"],
+      algorithmOffer: .classicalOnly
+  )
+  ```
+
+  That pins what registration offers and accepts. A credential that is already stored keeps
+  verifying.
+
+`CHANGELOG.md` lists what breaks in 0.5.0 for a consumer that switches over
+`COSEPublicKey.Algorithm` or rebuilds stored keys itself.
+
 `SwiftWebAuthnIdentity` makes a passkey one more SwiftIdentity credential, resolved by a store
 that passes SwiftIdentity's conformance suite.
 
 Verified against `swift-server/webauthn-swift` as an **external bar**: the same bytes are judged by
 both implementations. Two disagreements were found and are recorded as policy, not correctness.
 The proposal kept a written-down bar at which this package should be abandoned in favour of the
-maintained one; it has not been reached.
+maintained one; it has not been reached. The external bar has not been run for ML-DSA.
 
 ## Requirements
 
-Swift 6.2+, macOS 14+.
+Swift 6.2+, macOS 14+. swift-crypto 5.2.0 or later; SwiftSigning 0.2.x.
 
 ## License
 
