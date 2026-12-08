@@ -7,6 +7,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **`cryptography-inventory.json`.** Records the classical-algorithm uses in the package as a named exception with an owner and a review date (2027-06-08): ES256 and EdDSA signature verification in `COSEPublicKey.swift` and `RelyingParty.swift`, where the authenticator chooses the algorithm from the list the relying party offers. Verification only; the package holds no private key. The `crypto-algorithm` checker reads the file and now counts all five sites as covered. No code change.
+
 ## [0.3.0] — 2026-11-23
 
 ### Changed

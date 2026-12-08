@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "webauthn-credential-public-keys",
+      "purpose": "Parses the public key an authenticator registers (COSE_Key) and verifies the authenticator's signatures in registration and authentication ceremonies. Verification only: this package creates and holds no private key.",
+      "algorithm": "ES256 (COSE algorithm -7, ECDSA over P-256 with SHA-256, P256.Signing) and EdDSA over Ed25519 (COSE algorithm -8, Curve25519.Signing). RS256 is refused by name.",
+      "location": "The private key stays inside the user's authenticator. The public key bytes are stored by the consumer's credential store.",
+      "verifier": "This package, acting as the relying party",
+      "dictatedBy": "The authenticator. W3C Web Authentication: the relying party lists the algorithms it accepts in pubKeyCredParams, identified by the IANA COSE Algorithms registry (RFC 9053), and the authenticator creates a key under one of them. This package lists ES256 and EdDSA, the two it verifies; ES256 is the one authenticators are expected to support. A post-quantum algorithm can be listed only once authenticators in use can create such keys.",
+      "rotation": "Per credential, by the user: register a new passkey and remove the old one. The package rotates nothing.",
+      "owner": "package maintainer",
+      "reviewBy": "2027-06-08",
+      "sourcePatterns": [
+        "Sources/SwiftWebAuthn/COSE/COSEPublicKey.swift",
+        "Sources/SwiftWebAuthn/Ceremony/RelyingParty.swift"
+      ]
+    }
+  ]
+}
