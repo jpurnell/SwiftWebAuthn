@@ -9,7 +9,7 @@ import Crypto
 ///
 /// ## Algorithms, and the one that is refused by name
 ///
-/// ES256 and EdDSA. **RS256 is refused loudly** — the decision recorded in §10.2 of the design
+/// ES384, ES256 and EdDSA. **RS256 is refused loudly** — the decision recorded in §10.2 of the design
 /// proposal — because an unsupported algorithm must be a named error rather than a silent
 /// failure to verify. The failure mode being avoided is a ceremony that appears to succeed
 /// because nothing checked it.
@@ -19,11 +19,33 @@ public struct COSEPublicKey: Sendable, Equatable, Codable {
     ///
     /// The raw values are the COSE algorithm identifiers, so the wire format and this enum
     /// cannot drift apart.
+    ///
+    /// ## Adding a case is a source-breaking change
+    ///
+    /// The enum is public, so a consumer that switches over it without a `default` stops
+    /// compiling when a case is added. ``es384`` was added in 0.4.0 — a minor release, which
+    /// before 1.0 is where a breaking change belongs — and not in a patch.
     public enum Algorithm: Int, Sendable, Equatable, Codable, CaseIterable {
-        /// ECDSA over P-256 with SHA-256.
+        /// ECDSA over P-384 with SHA-384. COSE algorithm -35.
+        case es384 = -35
+        /// ECDSA over P-256 with SHA-256. COSE algorithm -7.
         case es256 = -7
-        /// EdDSA over Ed25519.
+        /// EdDSA over Ed25519. COSE algorithm -8.
         case eddsa = -8
+
+        /// Every algorithm this package verifies, most preferred first.
+        ///
+        /// ES384, then ES256, then EdDSA. This is the order
+        /// ``RelyingParty/registrationOptions(for:challenge:excluding:userVerification:attachment:)``
+        /// offers them in, and in `pubKeyCredParams` the order **is** the preference: the client
+        /// and authenticator make a best effort to create a credential of the most preferred
+        /// type they can (Web Authentication Level 3, §5.4). P-384 is listed ahead of the two
+        /// 256-bit curves so that an authenticator able to use it does.
+        ///
+        /// Written out rather than taken from `allCases`, whose order is whatever order the cases
+        /// happen to be declared in. A preference that follows declaration order changes when
+        /// somebody tidies the enum.
+        public static let preferenceOrder: [Algorithm] = [.es384, .es256, .eddsa]
     }
 
     /// Why a key was refused.
@@ -51,8 +73,9 @@ public struct COSEPublicKey: Sendable, Equatable, Codable {
 
     /// The key material, in the form its verifier takes.
     ///
-    /// Uncompressed X9.63 (`0x04 ‖ x ‖ y`) for ES256; the raw 32 bytes for EdDSA. Kept in the
-    /// verifier's own form so nothing reassembles coordinates at verification time.
+    /// Uncompressed X9.63 (`0x04 ‖ x ‖ y`) for the two ECDSA algorithms, which is 97 bytes for
+    /// ES384 and 65 for ES256; the raw 32 bytes for EdDSA. Kept in the verifier's own form so
+    /// nothing reassembles coordinates at verification time.
     public let keyData: [UInt8]
 
     /// Parses a COSE_Key.
@@ -87,15 +110,31 @@ public struct COSEPublicKey: Sendable, Equatable, Codable {
         let curve = try Self.integer(fields, label: -1)
 
         switch algorithm {
+        case .es384:
+            // EC2 over P-384, and nothing else may claim ES384. A P-256 key relabelled as -35
+            // stops at the curve; a P-256 point sent under P-384's identifier stops at the
+            // coordinate length.
+            guard keyType == 2 else { throw Failure.unsupportedKeyType(keyType) }
+            guard curve == 2 else {
+                throw Failure.algorithmCurveMismatch(algorithm: algorithmLabel, curve: curve)
+            }
+            let x963 = try Self.uncompressedPoint(fields, coordinateLength: 48)
+            // Constructed rather than merely measured, exactly as for P-256 below: 96 bytes of
+            // the right shape are a point on P-384 only if the curve arithmetic says so.
+            do {
+                _ = try P384.Signing.PublicKey(x963Representation: x963)
+            } catch {
+                throw Failure.invalidPublicKey
+            }
+            self.keyData = x963
+
         case .es256:
             // EC2 over P-256, and nothing else may claim ES256.
             guard keyType == 2 else { throw Failure.unsupportedKeyType(keyType) }
             guard curve == 1 else {
                 throw Failure.algorithmCurveMismatch(algorithm: algorithmLabel, curve: curve)
             }
-            let x = try Self.coordinate(fields, label: -2, expected: 32)
-            let y = try Self.coordinate(fields, label: -3, expected: 32)
-            let x963 = [0x04] + x + y
+            let x963 = try Self.uncompressedPoint(fields, coordinateLength: 32)
             // Constructed rather than merely measured: only the curve arithmetic can tell a
             // correctly shaped pair of blobs from a point that actually lies on P-256.
             //
@@ -124,6 +163,18 @@ public struct COSEPublicKey: Sendable, Equatable, Codable {
         }
 
         self.algorithm = algorithm
+    }
+
+    /// Reads an EC2 key's coordinates as uncompressed X9.63, `0x04 ‖ x ‖ y`.
+    ///
+    /// Each coordinate must be exactly the curve's field width. Whether the pair is a point on
+    /// the curve is not decided here, because only the caller knows which curve to construct.
+    private static func uncompressedPoint(
+        _ fields: [CBOR.Key: CBOR], coordinateLength: Int
+    ) throws -> [UInt8] {
+        let x = try Self.coordinate(fields, label: -2, expected: coordinateLength)
+        let y = try Self.coordinate(fields, label: -3, expected: coordinateLength)
+        return [0x04] + x + y
     }
 
     /// Reads an integer label, distinguishing "absent" from "present and the wrong type".

@@ -69,6 +69,9 @@ public struct PublicKeyCredentialCreationOptions: Sendable, Equatable, Encodable
     /// The challenge to sign.
     public let challenge: [UInt8]
     /// The algorithms offered, which are exactly the algorithms this package verifies.
+    ///
+    /// Most preferred first: the order is encoded into `pubKeyCredParams` as given, and the
+    /// client reads it as the relying party's preference.
     public let algorithms: [COSEPublicKey.Algorithm]
     /// Credentials this person already has, so a device does not enrol twice.
     public let excludeCredentials: [CredentialDescriptor]

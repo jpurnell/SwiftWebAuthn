@@ -285,7 +285,10 @@ public struct RelyingParty: Sendable {
             // Derived from what the verifier accepts rather than listed again here. Offering an
             // algorithm this package refuses produces a ceremony that fails *after* the person
             // has touched the sensor; offering fewer narrows what can enrol, silently.
-            algorithms: COSEPublicKey.Algorithm.allCases,
+            //
+            // The order is the preference the authenticator is asked to honour, so it is the
+            // stated one — ES384 first — rather than the order the cases are declared in.
+            algorithms: COSEPublicKey.Algorithm.preferenceOrder,
             excludeCredentials: excluding.map(CredentialDescriptor.init),
             userVerification: userVerification,
             attachment: attachment,
@@ -521,6 +524,18 @@ public struct RelyingParty: Sendable {
     /// attacker which half of their guess was closer.
     private func verify(signature: [UInt8], over data: [UInt8], with key: COSEPublicKey) throws {
         switch key.algorithm {
+        case .es384:
+            // The signature is ASN.1 DER, as for ES256, and `isValidSignature(_:for:)` on a
+            // P-384 key hashes the data with SHA-384: that pairing is what -35 means.
+            do {
+                let publicKey = try P384.Signing.PublicKey(x963Representation: key.keyData)
+                let parsed = try P384.Signing.ECDSASignature(derRepresentation: Data(signature))
+                guard publicKey.isValidSignature(parsed, for: Data(data)) else {
+                    throw Failure.attestationSignatureInvalid
+                }
+            } catch {
+                throw Failure.attestationSignatureInvalid
+            }
         case .es256:
             do {
                 let publicKey = try P256.Signing.PublicKey(x963Representation: key.keyData)
