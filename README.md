@@ -20,9 +20,14 @@ checks the specification's steps in order, and refuses everything it does not un
 
 ## Status
 
-**0.2.2: implemented and in use**, pre-1.0. Registration and authentication ceremonies are
-verified step by step from the W3C specification: CBOR and COSE parsing, ES256 and Ed25519,
-origin and RP ID checks, and signature-counter clone detection that reads the backup flags.
+**0.4.0: implemented and in use**, pre-1.0. Registration and authentication ceremonies are
+verified step by step from the W3C specification: CBOR and COSE parsing, ES384, ES256 and
+Ed25519, origin and RP ID checks, and signature-counter clone detection that reads the backup
+flags.
+
+Registration offers ES384 (COSE -35) first, then ES256 (-7), then EdDSA (-8); the authenticator
+chooses. RS256 is refused by name. ES384 is tested against keys and signatures made by OpenSSL;
+no ceremony from an authenticator that chose ES384 has been captured yet.
 `SwiftWebAuthnIdentity` makes a passkey one more SwiftIdentity credential, resolved by a store
 that passes SwiftIdentity's conformance suite.
 

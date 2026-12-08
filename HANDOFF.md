@@ -3,7 +3,9 @@
 **Active feature:** none in flight. Phases 1–3 of the roadmap are done: both ceremonies, both
 option sets, and the `SwiftIdentity` adapter. What remains is **evidence**, not code.
 
-**Last updated:** 2026-09-08
+**Last updated:** 2026-09-08, except for this note. **2026-12-08:** 0.4.0 is prepared and not
+tagged. It adds ES384 (COSE -35) and offers it first; `swift test` ran 156 tests that day. The
+rest of this file describes the package as of 0.1.0 and was not re-checked.
 **Branch:** `main`, clean, pushed to `github.com/jpurnell/SwiftWebAuthn` (**private**). Tagged
 **`0.1.0`** on 2026-09-10, once the bar set for it was met: a real ceremony verified end to end,
 and the external bar run against three other implementations.
@@ -43,13 +45,13 @@ quality-gate --no-cache          # never trust a cached green
 | | |
 |---|---|
 | `CBOR` | The subset, and its refusals. Offsets on every failure |
-| `COSEPublicKey` | ES256 and EdDSA; RS256 refused by name; keys **constructed**, not measured |
+| `COSEPublicKey` | ES384, ES256 and EdDSA; RS256 refused by name; keys **constructed**, not measured |
 | `AuthenticatorData` | Fixed layout, flags, big-endian counter, unprefixed embedded key |
 | `Base64URL`, `CollectedClientData` | Raw bytes kept, because signatures cover bytes |
 | `Challenge` | Generated from an **injected** generator |
 | `RelyingParty.verifyRegistration` | Every clause of §7.1, `none` and self attestation |
 | `RelyingParty.verifyAuthentication` | Every clause of §7.2, and the counter rule |
-| Both option sets | Algorithms **derived** from what the verifier accepts, never restated |
+| Both option sets | Algorithms **derived** from what the verifier accepts, never restated; ES384 first |
 | `SwiftWebAuthnIdentity` | The adapter (ADR-002). Passes SwiftIdentity's conformance suite |
 | `webauthn-capture` | Dev tool: captures **and verifies** a real ceremony. Target, no product |
 

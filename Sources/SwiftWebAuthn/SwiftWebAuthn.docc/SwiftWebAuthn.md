@@ -23,9 +23,29 @@ specification closely enough to implement it is how a reviewer earns the right t
 verification is correct — and a deployment adopting passkeys as its default is exactly the case
 where that matters.
 
+## Algorithms
+
+Three signature algorithms are verified, and registration offers them in this order, most
+preferred first: **ES384** (COSE -35, ECDSA over P-384 with SHA-384), **ES256** (COSE -7, ECDSA
+over P-256 with SHA-256) and **EdDSA** (COSE -8, Ed25519). The order is
+``COSEPublicKey/Algorithm/preferenceOrder``. The authenticator chooses from the list, so a
+relying party cannot insist on ES384; it can only ask for it first.
+
+RS256 is refused by name, so that an unsupported algorithm is an error and never a ceremony
+that appears to have succeeded.
+
+`swift-crypto` does all of the mathematics. A key is accepted only after `swift-crypto` has
+constructed it, which is what tells a point on the curve from bytes of the right length.
+
 ## Topics
 
-### Status
+### Ceremonies
 
-Nothing is implemented. The design is under review in
-`project/plans/proposals/RelyingPartyImplementation.md`.
+- ``RelyingParty``
+- ``RegisteredCredential``
+- ``Challenge``
+
+### Keys and algorithms
+
+- ``COSEPublicKey``
+- ``COSEPublicKey/Algorithm``

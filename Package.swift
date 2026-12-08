@@ -25,7 +25,7 @@ var package = Package(
         ),
     ],
     dependencies: [
-        // ES256 and Ed25519 verification, and SHA-256 over client data and the RP ID.
+        // ES384, ES256 and Ed25519 verification, and SHA-256 over client data and the RP ID.
         .package(url: "https://github.com/apple/swift-crypto.git", from: "5.1.2"),
         // Seeded generators for the test targets, and only for them. Absent from every
         // non-test target on purpose: reproducibility is `SplitMix64`'s guarantee, and

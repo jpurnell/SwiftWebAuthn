@@ -41,7 +41,7 @@ password.
 - **Build System:** Swift Package Manager
 - **Testing:** Swift Testing framework
 - **Concurrency:** Swift 6 strict concurrency throughout
-- **`swift-crypto`** — every primitive. P-256 and Ed25519 verification, SHA-256. Nothing
+- **`swift-crypto`** — every primitive. P-384, P-256 and Ed25519 verification, SHA-256. Nothing
   cryptographic is implemented in this package.
 - **`swift-docc-plugin`** — the documentation catalogue the gate requires.
 
@@ -58,8 +58,9 @@ Sources/SwiftWebAuthn/
 ```
 
 Planned and not yet present: `Attestation/` as a directory of its own, once more than `none`
-and self attestation are understood; and a second library product, `SwiftWebAuthnIdentity`,
-carrying the `SwiftIdentity` adapter (ADR-002).
+and self attestation are understood. ~~And a second library product, `SwiftWebAuthnIdentity`,
+carrying the `SwiftIdentity` adapter (ADR-002).~~ That product shipped in 0.1.0 and lives in
+`Sources/SwiftWebAuthnIdentity/`; this sentence went on calling it planned until 2026-12-08.
 
 ### Key Types
 
@@ -67,6 +68,7 @@ carrying the `SwiftIdentity` adapter (ADR-002).
 |------|---------|
 | `CBOR` | The decoded subset, and `Failure` — mostly a list of what is refused |
 | `COSEPublicKey` | A registered public key, stored in the form its verifier takes |
+| `COSEPublicKey.Algorithm` | ES384 (-35), ES256 (-7), EdDSA (-8), and `preferenceOrder`, the order they are offered in |
 | `AuthenticatorData` | The fixed-layout structure an authenticator signs over |
 | `AttestationObject` | `fmt`, `attStmt`, `authData`, plus the raw bytes a signature covers |
 | `CollectedClientData` | What the browser says the ceremony was, and the bytes it said it in |
@@ -112,6 +114,12 @@ bytes and re-encoding a parsed structure produces different ones.
    security decision hidden inside a library is invisible.
 6. **RS256 is refused loudly** rather than omitted quietly, so an unsupported algorithm can
    never read as a ceremony that succeeded.
+7. **ES384 is offered first, and the 256-bit algorithms stay** (0.4.0). The order in
+   `pubKeyCredParams` is a preference the authenticator may not be able to honour, so removing
+   ES256 and EdDSA would lock out every authenticator that cannot make a P-384 key, and no
+   authenticator's support for ES384 has been verified. The order is a named, tested property
+   (`Algorithm.preferenceOrder`), not the order the enum's cases are declared in. The reasons,
+   with their sources, are in `cryptography-inventory.json`.
 
 ---
 
@@ -122,8 +130,12 @@ bytes and re-encoding a parsed structure produces different ones.
 - [x] Proposal approved 2026-09-08, all four open questions answered
 - [x] ADR-001 and ADR-002 recorded
 - [x] **CBOR subset decoder** — 22 tests, the refusals outnumbering the shapes
-- [x] **COSE public key parsing** — ES256 and EdDSA, keys constructed rather than measured,
-      RS256 refused by name
+- [x] **COSE public key parsing** — ES384, ES256 and EdDSA, keys constructed rather than
+      measured, RS256 refused by name
+- [x] **ES384** (0.4.0) — COSE -35 over P-384 with SHA-384, in both ceremonies, tested against
+      keys and signatures made by OpenSSL rather than by this package
+- [x] **The stored credential encoding is pinned** (0.4.0) — ES256 and EdDSA credentials as
+      0.3.0 wrote them, read back and verified
 - [x] **Authenticator data** — fixed layout, flags, big-endian counter, attested credential
       whose public key carries no length
 - [x] **Base64URL and collected client data**, keeping the bytes a signature was made over
@@ -131,7 +143,8 @@ bytes and re-encoding a parsed structure produces different ones.
 - [x] **The registration ceremony**, every clause of §7.1 a named error and a named test,
       including a self-attestation signature verified for real
 - [x] **The authentication ceremony** (§7.2), and the signature counter gated on the backup flags
-- [x] **Both option sets**, with the offered algorithms derived from what the verifier accepts
+- [x] **Both option sets**, with the offered algorithms derived from what the verifier accepts,
+      ES384 first
 - [x] SwiftWebAuthnIdentity — the adapter product, which **passes SwiftIdentity's conformance
       suite**: 7 met, 0 failed, 0 inconclusive, 4 honestly declined
 - [x] webauthn-capture — a development tool that captures **and verifies** a ceremony from real
@@ -143,6 +156,10 @@ bytes and re-encoding a parsed structure produces different ones.
 - [ ] **The external bar** — `brokenhandsio/swift-webauthn`'s public suite, run against this
       implementation once the API is stable. Until it is run, this package has been checked by
       one party
+- [ ] **An ES384 ceremony captured from a real authenticator.** The ES384 path has been checked
+      against OpenSSL, which shows the arithmetic agrees with a second implementation and says
+      nothing about what an authenticator sends. Which authenticators choose -35 when it is
+      offered first is not known
 
 ---
 
@@ -198,10 +215,19 @@ This principle is operationalized in the **Adversarial Review** step of `design_
 - Full `packed` / `tpm` / `apple-appattest` attestation, **only** if something needs to
   distinguish authenticator makes. Requires the FIDO Metadata Service and keeping it fresh.
 - RS256, only if a device requires it.
+- ML-DSA (COSE -48, -49, -50), not before Web Authentication specifies it. Level 3 does not
+  mention it; see `cryptography-inventory.json` for what was read and when.
 
 ---
 
-**Last Updated:** 2026-09-08 — real ceremonies captured from an Apple platform authenticator,
+**Last Updated:** 2026-12-08 — reconciled for 0.4.0: ES384 added to the technology stack, Key
+Types, Core Architectural Decisions (7) and Current Status; an ES384 capture from real hardware
+added to What's Next; ML-DSA recorded under Future; and the Module Structure sentence that still
+called `SwiftWebAuthnIdentity` planned struck through, since it shipped in 0.1.0. Not reconciled
+in this pass: the scaffold banner at the top of this file, and the external-bar items, which
+`HANDOFF.md` describes as done and this file still lists as open.
+
+Previously, 2026-09-08 — real ceremonies captured from an Apple platform authenticator,
 settling the §10.3 counter rule as a measurement rather than a reading; Phase 2 (authentication,
 options) and the adapter product added;
 proposal approved and §10 answered; ADR-001 and ADR-002 recorded;

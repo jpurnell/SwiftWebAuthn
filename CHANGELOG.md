@@ -7,8 +7,51 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-08
+
+ES384 is verified, and offered first. **Source-breaking for a consumer that switches over
+`COSEPublicKey.Algorithm` without a `default`**, which is why this is 0.4.0 and not 0.3.1: see
+Changed.
+
 ### Added
-- **`cryptography-inventory.json`.** Records the classical-algorithm uses in the package as a named exception with an owner and a review date (2027-06-08): ES256 and EdDSA signature verification in `COSEPublicKey.swift` and `RelyingParty.swift`, where the authenticator chooses the algorithm from the list the relying party offers. Verification only; the package holds no private key. The `crypto-algorithm` checker reads the file and now counts all five sites as covered. No code change.
+- **ES384: COSE algorithm -35, ECDSA over P-384 with SHA-384.** `COSEPublicKey.Algorithm.es384`.
+  Web Authentication Level 3 specifies it in §5.8.5, and §5.4 names -35 beside -7 and -8 as the
+  identifiers to prefer over -9, -19 and -51. A key is read only as an EC2 key on curve 2 with
+  48-byte coordinates that `swift-crypto` accepts as a point on P-384; `keyData` is then the 97
+  bytes `0x04 ‖ x ‖ y`. A signature is ASN.1 DER, verified with `P384.Signing`. A signature that
+  cannot be parsed and one that does not verify are the same error, as they are for ES256. No
+  cryptography is implemented here and no new dependency is needed: `swift-crypto` already
+  provides P-384.
+- **`COSEPublicKey.Algorithm.preferenceOrder`**: ES384, ES256, EdDSA. The order registration
+  offers, written out and tested. It does not depend on the order the cases are declared in.
+- **Tests against keys and signatures made outside the package.** A P-384, a P-256 and an
+  Ed25519 key, and signatures by each, made with the OpenSSL 4.1.0 command line
+  (`Tests/SwiftWebAuthnTests/OpenSSLVectors.swift` records the commands). The COSE keys are
+  assembled by hand. Refused, each by a named test: a P-256 key relabelled -35, -35 on curve 1,
+  32-byte coordinates under -35, a pair that is not a point on P-384, a valid ES256 signature
+  presented for an ES384 key, a P-384 signature over SHA-256, and truncated DER.
+- **A pin on the stored credential encoding.** `StoredCredentialTests` holds an ES256 and an
+  EdDSA `RegisteredCredential` as JSON written by hand in the form 0.3.0 encodes, checks each
+  is written back byte for byte, and verifies an OpenSSL signature against each. The tests
+  passed against 0.3.0's sources before ES384 was added.
+- **`cryptography-inventory.json`.** Records the classical-algorithm uses in the package as a named exception with an owner and a review date (2027-06-08): ES256 and EdDSA signature verification in `COSEPublicKey.swift` and `RelyingParty.swift`, where the authenticator chooses the algorithm from the list the relying party offers. Verification only; the package holds no private key. The `crypto-algorithm` checker reads the file and counts all five P-256 and Ed25519 sites as covered. The entry also records that ES384 is now offered first, and that no authenticator's support for it has been verified.
+
+### Changed
+- **`COSEPublicKey.Algorithm` has a third case.** A `switch` over it with no `default` no longer
+  compiles until it handles `.es384`. A consumer that stores the algorithm and the key bytes
+  apart and rebuilds the key itself must handle 97-byte P-384 keys before it accepts 0.4.0, or
+  an ES384 passkey would register and then fail to load.
+- **Registration now offers -35, then -7, then -8** in `pubKeyCredParams` (was -7, then -8). The
+  order is the preference, so an authenticator that can create a P-384 credential is asked to.
+  `registrationOptions` reads `Algorithm.preferenceOrder` and no longer `allCases`.
+- **`Algorithm.allCases` now begins with `.es384`.** Code that offered `allCases` itself gets the
+  same order as `preferenceOrder`; code that indexed into it does not get what it got before.
+
+### Unchanged
+- Stored ES256 and EdDSA credentials. Their encoding, their `keyData` and their verification
+  are as in 0.3.0, and nothing migrates a credential: one registered under -7 or -8 keeps
+  verifying until its owner replaces it.
+- RS256 is still refused by name. ML-DSA is not offered.
 
 ## [0.3.0] — 2026-11-23
 
@@ -230,7 +273,8 @@ them skipped. Only the zero signature-counter path has met real hardware.
 
 The proposal came before the code, and the code came before this entry claimed anything.
 
-[Unreleased]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.3.0...HEAD
+[Unreleased]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.4.0...HEAD
+[0.4.0]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.2.2...0.3.0
 [0.2.2]: https://github.com/jpurnell/SwiftWebAuthn/releases/tag/0.2.2
 [0.2.1]: https://github.com/jpurnell/SwiftWebAuthn/releases/tag/0.2.1
