@@ -125,7 +125,9 @@ struct OptionsTests {
 
     @Test("the algorithms offered are exactly the algorithms this package verifies")
     func offeredAlgorithmsMatchVerifiedAlgorithms() throws {
-        let options = Self.party.registrationOptions(
+        // A relying party in a process that verifies everything the package knows. What a
+        // process without ML-DSA offers, and verifies, is in `MLDSATests`.
+        let options = MLDSAMaterial.party(MLDSAMaterial.available).registrationOptions(
             for: UserEntity(id: [1], name: "ada", displayName: "Ada"), challenge: Challenge([0xAA])
         )
         let parameters = try #require(try Self.encoded(options)["pubKeyCredParams"] as? [[String: Any]])

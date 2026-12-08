@@ -26,7 +26,18 @@ var package = Package(
     ],
     dependencies: [
         // ES384, ES256 and Ed25519 verification, and SHA-256 over client data and the RP ID.
-        .package(url: "https://github.com/apple/swift-crypto.git", from: "5.1.2"),
+        // 5.2.0 is the floor because SwiftSigning requires it; stated here so that this manifest
+        // says what the graph resolves to.
+        .package(url: "https://github.com/apple/swift-crypto.git", from: "5.2.0"),
+        // ML-DSA verification for passkeys that use it, and the answer to "can this process
+        // verify ML-DSA at all". Up to the next minor version: SwiftSigning is 0.x and says its
+        // Swift API may change in a minor release.
+        //
+        // Its `BackportedMLDSA` trait is deliberately not enabled here. ML-DSA on an Apple
+        // operating system before 26 needs a SwiftPM mirror as well, and only the root package
+        // of a build can set one; a trait asked for here without it would do nothing and say
+        // nothing. The application that is built decides. See the README.
+        .package(url: "https://github.com/jpurnell/SwiftSigning.git", .upToNextMinor(from: "0.2.0")),
         // Seeded generators for the test targets, and only for them. Absent from every
         // non-test target on purpose: reproducibility is `SplitMix64`'s guarantee, and
         // unpredictability is the contract of everything this package mints.
@@ -44,6 +55,8 @@ var package = Package(
             name: "SwiftWebAuthn",
             dependencies: [
                 .product(name: "Crypto", package: "swift-crypto"),
+                .product(name: "SwiftSigning", package: "SwiftSigning"),
+                .product(name: "SwiftSigningCrypto", package: "SwiftSigning"),
             ],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency"),
@@ -66,7 +79,7 @@ var package = Package(
             // Ceremonies captured from a real Apple platform authenticator. Copied rather than
             // processed: these are exact bytes, and a resource pipeline that normalised anything
             // would change what the signatures cover.
-            resources: [.copy("CapturedCeremonies")],
+            resources: [.copy("CapturedCeremonies"), .copy("MLDSAVectors")],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency"),
             ]

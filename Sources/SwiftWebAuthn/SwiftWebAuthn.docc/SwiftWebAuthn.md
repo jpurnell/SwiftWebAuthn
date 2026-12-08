@@ -25,17 +25,67 @@ where that matters.
 
 ## Algorithms
 
-Three signature algorithms are verified, and registration offers them in this order, most
-preferred first: **ES384** (COSE -35, ECDSA over P-384 with SHA-384), **ES256** (COSE -7, ECDSA
-over P-256 with SHA-256) and **EdDSA** (COSE -8, Ed25519). The order is
-``COSEPublicKey/Algorithm/preferenceOrder``. The authenticator chooses from the list, so a
-relying party cannot insist on ES384; it can only ask for it first.
+Five signature algorithms are verified. Registration offers them in this order, most preferred
+first:
+
+| Algorithm | COSE | Offered |
+|---|---|---|
+| **ML-DSA-87** (FIPS 204) | -50 | Where this process can verify ML-DSA |
+| **ML-DSA-65** (FIPS 204) | -49 | Where this process can verify ML-DSA |
+| **ES384** (ECDSA over P-384 with SHA-384) | -35 | Always |
+| **ES256** (ECDSA over P-256 with SHA-256) | -7 | Always |
+| **EdDSA** (Ed25519) | -8 | Always |
+
+The order is ``COSEPublicKey/Algorithm/preferenceOrder``. The authenticator chooses from the
+list, so a relying party cannot insist on ML-DSA; it can only ask for it first.
 
 RS256 is refused by name, so that an unsupported algorithm is an error and never a ceremony
-that appears to have succeeded.
+that appears to have succeeded. ML-DSA-44 (COSE -48) is not verified.
 
-`swift-crypto` does all of the mathematics. A key is accepted only after `swift-crypto` has
-constructed it, which is what tells a point on the curve from bytes of the right length.
+`swift-crypto` does the mathematics for the elliptic-curve algorithms, and a key is accepted
+only after `swift-crypto` has constructed it, which is what tells a point on the curve from
+bytes of the right length. ML-DSA is verified through SwiftSigning, which uses the operating
+system's implementation where there is one.
+
+### ML-DSA
+
+An ML-DSA passkey is a COSE key of type AKP, `{1: 7, 3: -50 or -49, -1: pub}`, where `pub` is the
+FIPS 204 public key as it is: 2,592 bytes for ML-DSA-87 and 1,952 for ML-DSA-65. Its signature
+is the raw FIPS 204 signature, 4,627 or 3,309 bytes, made with an empty ML-DSA context string
+over what every WebAuthn signature covers. All of that is RFC 9964, and **RFC 9964 is the only
+normative basis for it**: Web Authentication Level 3 takes its algorithm identifiers from the
+IANA COSE registry and does not mention ML-DSA, and FIDO's CTAP and registry documents do not
+either. It has been tested against keys and signatures made by OpenSSL. **No ceremony with a
+real ML-DSA authenticator has been captured.**
+
+**Where it is offered.** On an Apple operating system from version 26, always. On an older one
+only if the application's own root package has turned on SwiftSigning's `BackportedMLDSA` trait,
+which needs a SwiftPM mirror that only a root package can set; SwiftSigning's README has the
+steps. Otherwise ML-DSA is not offered and this package behaves as 0.4.0 did. The answer is
+asked at run time, per process, so every node of a deployment has to give the same one: a
+person who registers an ML-DSA passkey on a node that can verify it cannot sign in on one that
+cannot.
+
+**Where it cannot be verified** a stored ML-DSA credential still loads, and a sign-in with it
+fails with ``RelyingParty/Failure/assertionSignatureInvalid``, the same error as a bad
+signature. Nothing falls back to another algorithm.
+
+**What it costs a host.** A stored key of up to 2,592 bytes where 97 was the most, and a
+signature of up to 4,627 bytes (6,170 characters in base64url) in every sign-in request. Check
+request-body limits, column and row sizes, and anything that stores or logs a credential on one
+line.
+
+**Turning it off.** A relying party built with ``RelyingParty/AlgorithmOffer/classicalOnly``
+offers and accepts ES384, ES256 and EdDSA only, whatever the process can verify:
+
+```swift
+let party = RelyingParty(
+    id: "example.com", name: "Example", origins: ["https://example.com"],
+    algorithmOffer: .classicalOnly
+)
+```
+
+That decides new credentials. One that is already stored keeps verifying.
 
 ## Topics
 
@@ -49,3 +99,4 @@ constructed it, which is what tells a point on the curve from bytes of the right
 
 - ``COSEPublicKey``
 - ``COSEPublicKey/Algorithm``
+- ``RelyingParty/AlgorithmOffer``

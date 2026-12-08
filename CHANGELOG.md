@@ -7,6 +7,99 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+ML-DSA passkeys are verified, and offered first wherever the running process can verify them.
+**Breaking for consumers and for hosts; read "What breaks" before upgrading.**
+
+### What breaks
+- **`COSEPublicKey.Algorithm` has two more cases**, `.mldsa87` (-50) and `.mldsa65` (-49). A
+  `switch` over it with no `default` no longer compiles. A consumer that stores the algorithm and
+  the key bytes apart and rebuilds the key itself must handle both, with `keyData` of exactly
+  2,592 and 1,952 bytes, before it accepts this version, or an ML-DSA passkey would register and
+  then fail to load. `COSEPublicKey.Failure` has one more case, `.privateKeyPresent`.
+- **Sizes.** A stored public key was at most 97 bytes and is now up to **2,592**. An assertion
+  signature was about 104 bytes and is now up to **4,627** (6,170 characters in base64url), in
+  every sign-in request; a registration carries the key. Anything with a limit sized for elliptic
+  curves needs looking at before ML-DSA is offered: request-body limits on the ceremony
+  endpoints, database columns and row sizes, line-oriented stores and line-length limits, and
+  logs that record a request.
+- **There is no way back for a stored ML-DSA credential.** An older build of this package cannot
+  read one. Neither can a process that cannot verify ML-DSA: there the credential still loads,
+  and every sign-in with it fails, with the same error as a bad signature and with no fallback
+  to another algorithm. A host moved from an operating system that has ML-DSA to one that does
+  not strands the people who registered ML-DSA passkeys until it can verify them again.
+- **Every node of a fleet must give the same answer.** The offer is decided per process. If one
+  node offers ML-DSA and another cannot verify it, a person registered on the first cannot sign
+  in on the second. Either every node can verify ML-DSA, or every relying party is pinned to
+  `.classicalOnly`.
+- **`Algorithm.preferenceOrder` is now computed**, and is no longer always three elements: the
+  ML-DSA algorithms this process can verify, strongest first, then ES384, ES256, EdDSA. The
+  0.4.0 list is `Algorithm.classicalPreferenceOrder`. `Algorithm.allCases` now begins with
+  `.mldsa87, .mldsa65`.
+- **Registration refuses a key whose algorithm it did not offer**, with
+  `COSEPublicKey.Failure.unsupportedAlgorithm`. Nothing 0.4.0 offered is affected. It matters for
+  ML-DSA: a key registered where it could not be verified would be a credential nobody can use.
+- **The dependency graph grows.** The main target now depends on SwiftSigning (0.2.x, by
+  `.upToNextMinor(from: "0.2.0")`), which brings its own package dependencies into a consumer's
+  lockfile, and **swift-crypto's minimum becomes 5.2.0** (was 5.1.2).
+
+### Where ML-DSA is offered, and how to turn it on or off
+- **Apple operating systems from version 26:** offered and verified with no action.
+- **Apple operating systems before 26:** not offered, and the package behaves as 0.4.0 did,
+  unless the **root package of the application** turns on SwiftSigning's `BackportedMLDSA`
+  trait. That takes three things in the root package, and a library cannot do any of them for
+  it: a SwiftPM mirror for swift-crypto, a direct dependency on SwiftSigning with
+  `traits: ["BackportedMLDSA"]`, and swift-crypto resolved to a version that has the backported
+  types. SwiftSigning's README, "ML-DSA on Apple operating systems before 26", has the steps and
+  how to check that they took. This package does not enable the trait and must not.
+- **Linux:** the design is that ML-DSA is available. Nothing here has been built or tested on
+  Linux with ML-DSA.
+- **To keep the 0.4.0 offer anywhere:**
+  `RelyingParty(id:name:origins:algorithmOffer: .classicalOnly)`. That pins what registration
+  offers and accepts. It does not stop a credential that is already stored from verifying.
+
+### Added
+- **ML-DSA-87 and ML-DSA-65: COSE algorithms -50 and -49.** A key is read only as an AKP key
+  (key type 7, RFC 9964): `alg` one of the two, `pub` (label -1) a byte string of exactly the
+  parameter set's length, and no `priv` (label -2). `keyData` is the FIPS 204 public key as it
+  arrived. A signature is the raw FIPS 204 signature under the empty context string, verified by
+  SwiftSigning's `StandardFormatMLDSAVerifier` with the COSE format, over the same bytes as every
+  other algorithm: the authenticator data followed by the SHA-256 of the client data. A signature
+  that cannot be read, one that does not verify, and one this process cannot check are the same
+  error. No cryptography is implemented here.
+- **`RelyingParty.AlgorithmOffer`** (`.postQuantumFirst`, the default, and `.classicalOnly`),
+  `RelyingParty.algorithmOffer` and `RelyingParty.offeredAlgorithms`.
+- **`COSEPublicKey.Algorithm.classicalPreferenceOrder`**: ES384, ES256, EdDSA.
+- **Attestation.** `none` and `packed` self attestation work for ML-DSA as they do for the other
+  algorithms. Self attestation needs no new rule: the `packed` format (Web Authentication Level
+  3, §8.2) says the statement's `alg` is the credential key's algorithm and the signature is
+  over the authenticator data and the client data hash, and RFC 9964 says what a signature under
+  -50 or -49 is. Every other format is still refused by name.
+- **Tests against keys and signatures made outside the package.** An ML-DSA-87 and an ML-DSA-65
+  key from a published seed, and signatures by each, made with the OpenSSL 4.1.0 command line:
+  `Tests/SwiftWebAuthnTests/MLDSAVectors/README.md` records the commands. Accepted: an assertion
+  signed deterministically and one signed with the hedged default, a `none` registration, and a
+  self attestation. Refused, each by a named test: a `pub` of the wrong length, each key under
+  the other's identifier, key type 7 under an elliptic-curve algorithm, an EC2 or OKP key under
+  -50 or -49, a key carrying `priv`, a signature OpenSSL made under a non-empty context string, a
+  truncated, extended or altered signature, an ES384 signature presented for an ML-DSA key, and a
+  valid ML-DSA assertion in a process that cannot verify ML-DSA. The offer is tested with ML-DSA
+  available, unavailable and pinned classical, on any machine.
+
+### Unchanged
+- ES384, ES256 and EdDSA: parsing, the stored encoding, `keyData` and verification. The
+  stored-credential tests of 0.4.0 pass untouched. RS256 is still refused by name.
+- ML-DSA-44 (COSE -48) is not verified: the libraries this package verifies with do not have it.
+
+### Not verified
+- **No ceremony with a real ML-DSA authenticator.** Everything above was checked against
+  OpenSSL, which shows the arithmetic and the encoding agree with a second implementation and
+  says nothing about what an authenticator sends.
+- **RFC 9964 is the only normative basis.** Web Authentication Level 3 does not mention ML-DSA;
+  it takes algorithm identifiers from the IANA COSE registry, where RFC 9964 registers these.
+  Neither CTAP 2.3 nor the FIDO registry of predefined values has an ML-DSA entry. If W3C or FIDO
+  later specify something different for WebAuthn, that is a new credential kind here.
+- Linux with ML-DSA, as above.
+
 ## [0.4.0] — 2026-12-08
 
 ES384 is verified, and offered first. **Source-breaking for a consumer that switches over

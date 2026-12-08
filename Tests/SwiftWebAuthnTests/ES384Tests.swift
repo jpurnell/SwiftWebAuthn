@@ -120,22 +120,25 @@ struct ES384KeyTests {
         #expect(COSEPublicKey.Algorithm(rawValue: -35) == .es384)
     }
 
-    @Test("the preference order is ES384, then ES256, then EdDSA")
+    @Test("the classical preference order is ES384, then ES256, then EdDSA")
     func preferenceOrderIsExplicit() {
-        #expect(COSEPublicKey.Algorithm.preferenceOrder == [.es384, .es256, .eddsa])
-        #expect(COSEPublicKey.Algorithm.preferenceOrder.map(\.rawValue) == [-35, -7, -8])
+        // Since 0.5.0 the ML-DSA algorithms a process can verify come first (`MLDSATests`).
+        // These three keep their order behind them, and are the whole order where there are none.
+        #expect(COSEPublicKey.Algorithm.classicalPreferenceOrder == [.es384, .es256, .eddsa])
+        #expect(COSEPublicKey.Algorithm.preferenceOrder(.none).map(\.rawValue) == [-35, -7, -8])
+        #expect(Array(COSEPublicKey.Algorithm.preferenceOrder.suffix(3)) == [.es384, .es256, .eddsa])
     }
 
     @Test("the preference order names every algorithm once, and no other")
     func preferenceOrderCoversEveryCase() {
-        let order = COSEPublicKey.Algorithm.preferenceOrder
+        let order = COSEPublicKey.Algorithm.preferenceOrder(MLDSAMaterial.available)
         #expect(Set(order) == Set(COSEPublicKey.Algorithm.allCases))
         #expect(order.count == COSEPublicKey.Algorithm.allCases.count)
     }
 
-    @Test("registration offers -35, then -7, then -8, in that order")
+    @Test("registration without ML-DSA offers -35, then -7, then -8, in that order")
     func registrationOffersES384First() throws {
-        let options = ES384Material.party.registrationOptions(
+        let options = MLDSAMaterial.party(.none).registrationOptions(
             for: UserEntity(id: [1], name: "ada", displayName: "Ada"), challenge: Challenge([0xAA])
         )
         #expect(options.algorithms == [.es384, .es256, .eddsa])
