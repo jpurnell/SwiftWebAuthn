@@ -43,7 +43,7 @@ password.
 - **Concurrency:** Swift 6 strict concurrency throughout
 - **`swift-crypto`** (5.2.0 or later) — P-384, P-256 and Ed25519 verification, SHA-256. Nothing
   cryptographic is implemented in this package.
-- **SwiftSigning** (0.2.x) — ML-DSA-87 and ML-DSA-65 verification in the COSE format, and the
+- **SwiftSigning** (0.3.x) — ML-DSA-87 and ML-DSA-65 verification in the COSE format, and the
   run-time answer to whether this process can verify ML-DSA. Its backport trait for Apple
   operating systems before 26 is the root application's to enable, never this package's.
 - **`swift-docc-plugin`** — the documentation catalogue the gate requires.
@@ -254,7 +254,7 @@ This principle is operationalized in the **Adversarial Review** step of `design_
 
 ---
 
-**Last Updated:** 2026-12-08 — reconciled for 0.5.0: SwiftSigning added to the technology
+**Last Updated:** 2026-12-08 — 0.5.1 moved the SwiftSigning requirement to the 0.3 series (no other change); previously, reconciled for 0.5.0: SwiftSigning added to the technology
 stack with swift-crypto's new minimum; ML-DSA and `AlgorithmOffer` added to Key Types; decisions
 8 to 10 recorded; ML-DSA added to Current Status and four items to What's Next; the Future item
 that set a bar for ML-DSA struck through with a note that it shipped without the bar being met.

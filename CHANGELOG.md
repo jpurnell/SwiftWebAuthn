@@ -7,6 +7,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.1] — 2026-12-08
+
+Dependency compatibility only. This release requires the SwiftSigning 0.3 series
+(`.upToNextMinor(from: "0.3.0")`) in place of the 0.2 series. There is no behaviour change and no
+source change: nothing this package calls in SwiftSigning changed in 0.3.0. It exists because a
+package graph cannot hold both SwiftSigning 0.2.x and 0.3.x, so an application that used these
+passkeys together with swift-oauth, which requires the 0.3 series, could not resolve.
+
 ## [0.5.0] — 2026-12-08
 
 ML-DSA passkeys are verified, and offered first wherever the running process can verify them.
@@ -370,7 +378,8 @@ them skipped. Only the zero signature-counter path has met real hardware.
 
 The proposal came before the code, and the code came before this entry claimed anything.
 
-[Unreleased]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.0...HEAD
+[Unreleased]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.1...HEAD
+[0.5.1]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.0...0.5.1
 [0.5.0]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.2.2...0.3.0

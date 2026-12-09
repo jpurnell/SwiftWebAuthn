@@ -1,5 +1,5 @@
 {
-  "originHash" : "32ed87ca82868ad858ef2458097e6051cf369a7743ca7cdb9c0f05c6d21ad060",
+  "originHash" : "dc233258b1b278cab8ac19501ee6e9b4b653bb984a1bc0888aae655e38829f0e",
   "pins" : [
     {
       "identity" : "swift-asn1",
@@ -69,8 +69,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/SwiftSigning.git",
       "state" : {
-        "revision" : "4d324b9f2a6de3c6eb851647cd4e2eafd81e754c",
-        "version" : "0.2.0"
+        "revision" : "3d172e2833e6d069c9084687adce4eeb59807e8d",
+        "version" : "0.3.0"
       }
     }
   ],

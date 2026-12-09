@@ -37,7 +37,7 @@ var package = Package(
         // operating system before 26 needs a SwiftPM mirror as well, and only the root package
         // of a build can set one; a trait asked for here without it would do nothing and say
         // nothing. The application that is built decides. See the README.
-        .package(url: "https://github.com/jpurnell/SwiftSigning.git", .upToNextMinor(from: "0.2.0")),
+        .package(url: "https://github.com/jpurnell/SwiftSigning.git", .upToNextMinor(from: "0.3.0")),
         // Seeded generators for the test targets, and only for them. Absent from every
         // non-test target on purpose: reproducibility is `SplitMix64`'s guarantee, and
         // unpredictability is the contract of everything this package mints.
