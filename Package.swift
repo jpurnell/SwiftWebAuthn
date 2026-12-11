@@ -48,7 +48,7 @@ var package = Package(
         // consumers' lockfiles show. Pinned to a version rather than a branch: a branch dependency
         // gives a consumer no way to say which version it was built against, which the
         // dependency auditor says out loud.
-        .package(url: "https://github.com/jpurnell/swift-identity.git", from: "0.11.0"),
+        .package(url: "https://github.com/jpurnell/swift-identity.git", "0.11.0"..<"2.0.0"),
     ],
     targets: [
         .target(

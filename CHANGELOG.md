@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.2] — 2026-12-11
+
+The SwiftIdentity requirement is widened from `from: "0.11.0"` (below 1.0.0) to
+`"0.11.0"..<"2.0.0"`, so SwiftIdentity 1.0.0 resolves. SwiftIdentity 1.0.0 is a promotion of
+0.16.0 with the same behaviour and API (only `Hex`, which nothing here uses, became internal).
+No code change. Built and tested against 1.0.0 locally before release.
+
 ## [0.5.1] — 2026-12-08
 
 Dependency compatibility only. This release requires the SwiftSigning 0.3 series
@@ -378,7 +385,8 @@ them skipped. Only the zero signature-counter path has met real hardware.
 
 The proposal came before the code, and the code came before this entry claimed anything.
 
-[Unreleased]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.1...HEAD
+[Unreleased]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.2...HEAD
+[0.5.2]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.1...0.5.2
 [0.5.1]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.0...0.5.1
 [0.5.0]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.3.0...0.4.0
