@@ -1,13 +1,13 @@
 {
-  "originHash" : "7c926b95c571fc4c2168752cba0ee8864c2e32b8152d523b2cd307684bd99bb6",
+  "originHash" : "2460f61a54dd8a894307f45eb8378ba25e4a231b97026d2464deb2b5bfadb314",
   "pins" : [
     {
       "identity" : "swift-asn1",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-asn1.git",
       "state" : {
-        "revision" : "97fd57437fc94cfa6b62f2b8f84c50f433534e17",
-        "version" : "1.7.5"
+        "revision" : "811e7af3a1829600a9bc34e03ff70d2e849c28c7",
+        "version" : "1.7.6"
       }
     },
     {
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/swift-identity.git",
       "state" : {
-        "revision" : "4a8ca44265b7c6bc2dcd9ec57d650f849b773568",
-        "version" : "0.11.0"
+        "revision" : "6027119d6ae3084ea7fc379d94475448419ea92d",
+        "version" : "1.0.0"
       }
     },
     {
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/SwiftDeterminism.git",
       "state" : {
-        "revision" : "ff53b5aa728a33fea62c98390b16ff54892070ea",
-        "version" : "1.3.0"
+        "revision" : "7b151bee515c9fbeafb622087eafc124d1d74a98",
+        "version" : "1.4.0"
       }
     },
     {

@@ -7,9 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Changed
-- SwiftSigning is required from 1.0.0 (it was `upToNextMinor(from: "0.3.0")`), the release that fixes its API.
-  No source change: this package uses `StandardFormatMLDSAVerifier`, not the JWS types.
+## [0.5.3] — 2026-12-12
+
+Dependency requirements only; no source change. The SwiftIdentity requirement moves from the dual
+range `"0.11.0"..<"2.0.0"` to `from: "1.0.0"`, and SwiftSigning is required from 1.0.0 (it was
+`upToNextMinor(from: "0.3.0")`), the release that fixes its API. This package uses
+`StandardFormatMLDSAVerifier`, not the JWS types. Resolved and tested against SwiftIdentity 1.0.0 and
+SwiftSigning 1.0.0 (199 tests pass).
 
 ## [0.5.2] — 2026-12-11
 
@@ -389,7 +393,8 @@ them skipped. Only the zero signature-counter path has met real hardware.
 
 The proposal came before the code, and the code came before this entry claimed anything.
 
-[Unreleased]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.2...HEAD
+[Unreleased]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.3...HEAD
+[0.5.3]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.2...0.5.3
 [0.5.2]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.1...0.5.2
 [0.5.1]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.0...0.5.1
 [0.5.0]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.4.0...0.5.0

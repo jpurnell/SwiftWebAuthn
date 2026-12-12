@@ -254,7 +254,7 @@ This principle is operationalized in the **Adversarial Review** step of `design_
 
 ---
 
-**Last Updated:** 2026-12-11 — 0.5.2 widened the SwiftIdentity range to `0.11.0..<2.0.0` so 1.0.0 resolves (no code change); previously: 2026-12-08 — 0.5.1 moved the SwiftSigning requirement to the 0.3 series (no other change); previously, reconciled for 0.5.0: SwiftSigning added to the technology
+**Last Updated:** 2026-12-12 — 0.5.3 repinned to SwiftIdentity `from: "1.0.0"` and SwiftSigning `from: "1.0.0"` (no code change); previously: 2026-12-11 — 0.5.2 widened the SwiftIdentity range to `0.11.0..<2.0.0` so 1.0.0 resolves (no code change); previously: 2026-12-08 — 0.5.1 moved the SwiftSigning requirement to the 0.3 series (no other change); previously, reconciled for 0.5.0: SwiftSigning added to the technology
 stack with swift-crypto's new minimum; ML-DSA and `AlgorithmOffer` added to Key Types; decisions
 8 to 10 recorded; ML-DSA added to Current Status and four items to What's Next; the Future item
 that set a bar for ML-DSA struck through with a note that it shipped without the bar being met.

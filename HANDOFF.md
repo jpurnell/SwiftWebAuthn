@@ -17,7 +17,7 @@ of 0.1.0 and was not re-checked.
 and the external bar run against three other implementations.
 **State:** **103 tests** across two test targets, `quality-gate --no-cache` **0 errors, 0
 warnings, 45 of 45 checkers**, documentation coverage 100%.
-**Depends on:** `SwiftIdentity` **0.11.0 up to, not including, 2.0.0** (public mirror `jpurnell/swift-identity`; was 0.1.0 when this line was written), consumed only by the adapter product.
+**Depends on:** `SwiftIdentity` **1.0.0 or later (`from: "1.0.0"`)** (public mirror `jpurnell/swift-identity`; was 0.1.0 when this line was written), consumed only by the adapter product.
 
 ## What this package is
 
