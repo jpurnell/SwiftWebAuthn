@@ -30,14 +30,14 @@ var package = Package(
         // says what the graph resolves to.
         .package(url: "https://github.com/apple/swift-crypto.git", from: "5.2.0"),
         // ML-DSA verification for passkeys that use it, and the answer to "can this process
-        // verify ML-DSA at all". Up to the next minor version: SwiftSigning is 0.x and says its
-        // Swift API may change in a minor release.
+        // verify ML-DSA at all". From 1.0.0, which fixes its API: a new minor version does not
+        // break source.
         //
         // Its `BackportedMLDSA` trait is deliberately not enabled here. ML-DSA on an Apple
         // operating system before 26 needs a SwiftPM mirror as well, and only the root package
         // of a build can set one; a trait asked for here without it would do nothing and say
         // nothing. The application that is built decides. See the README.
-        .package(url: "https://github.com/jpurnell/SwiftSigning.git", .upToNextMinor(from: "0.3.0")),
+        .package(url: "https://github.com/jpurnell/SwiftSigning.git", from: "1.0.0"),
         // Seeded generators for the test targets, and only for them. Absent from every
         // non-test target on purpose: reproducibility is `SplitMix64`'s guarantee, and
         // unpredictability is the contract of everything this package mints.

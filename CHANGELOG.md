@@ -7,6 +7,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- SwiftSigning is required from 1.0.0 (it was `upToNextMinor(from: "0.3.0")`), the release that fixes its API.
+  No source change: this package uses `StandardFormatMLDSAVerifier`, not the JWS types.
+
 ## [0.5.2] — 2026-12-11
 
 The SwiftIdentity requirement is widened from `from: "0.11.0"` (below 1.0.0) to
