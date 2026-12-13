@@ -1,0 +1,24 @@
+init PasskeyAssertion.init(response:challenge:) :: init(response: AuthenticationResponse, challenge: Challenge)
+init PasskeyCredentialStore.init(relyingParty:directory:requiringUserVerification:counterPolicy:onFailure:) :: init(relyingParty: RelyingParty, directory: any PasskeyDirectory, requiringUserVerification: Bool = true, counterPolicy: SignatureCounterPolicy = .refuseWhenStalled, onFailure: FailureObserver? = nil)
+init PasskeyRegistration.init(credential:subject:) :: init(credential: RegisteredCredential, subject: Subject)
+method PasskeyCredentialStore.resolve(_:) :: func resolve(_ credential: any Credential) async -> Resolution
+method PasskeyCredentialStore.resolveVerifying(_:) :: func resolveVerifying(_ credential: any Credential) async -> (Resolution, algorithm: String?)
+method PasskeyCredentialStore.resolveVerifying(_:upgrading:) :: func resolveVerifying(_ credential: any Credential, upgrading mode: PassphraseUpgradeMode) async -> (Resolution, algorithm: String?, upgrade: PassphraseUpgrade)
+method PasskeyCredentialStore.subject(for:) :: func subject(for credential: any Credential) async -> Subject?
+method PasskeyDirectory.record(_:) :: func record(_ verification: VerifiedAuthentication) async
+method PasskeyDirectory.registration(for:) :: func registration(for credentialID: [UInt8]) async -> PasskeyRegistration?
+property PasskeyAssertion.challenge :: let challenge: Challenge
+property PasskeyAssertion.factorClassValue :: var factorClassValue: FactorClass { get }
+property PasskeyAssertion.isPhishingResistantValue :: var isPhishingResistantValue: Bool { get }
+property PasskeyAssertion.kindName :: var kindName: String { get }
+property PasskeyAssertion.response :: let response: AuthenticationResponse
+property PasskeyRegistration.credential :: let credential: RegisteredCredential
+property PasskeyRegistration.subject :: let subject: Subject
+protocol PasskeyDirectory :: protocol PasskeyDirectory : Sendable
+struct PasskeyAssertion :: struct PasskeyAssertion
+struct PasskeyCredentialStore :: struct PasskeyCredentialStore
+struct PasskeyRegistration :: struct PasskeyRegistration
+type.property PasskeyAssertion.factorClass :: static var factorClass: FactorClass { get }
+type.property PasskeyAssertion.isPhishingResistant :: static var isPhishingResistant: Bool { get }
+type.property PasskeyAssertion.kind :: static let kind: String
+typealias PasskeyCredentialStore.FailureObserver :: typealias FailureObserver = @Sendable (any Error) -> Void

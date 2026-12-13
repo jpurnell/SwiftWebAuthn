@@ -1,0 +1,248 @@
+enum AttestationObject.Failure :: enum Failure
+enum AuthenticatorAttachment :: enum AuthenticatorAttachment
+enum AuthenticatorData.Failure :: enum Failure
+enum Base64URL :: enum Base64URL
+enum Base64URL.Failure :: enum Failure
+enum CBOR :: indirect enum CBOR
+enum CBOR.Failure :: enum Failure
+enum CBOR.Key :: enum Key
+enum COSEPublicKey.Algorithm :: enum Algorithm
+enum COSEPublicKey.Failure :: enum Failure
+enum CollectedClientData.Failure :: enum Failure
+enum RelyingParty.AlgorithmOffer :: enum AlgorithmOffer
+enum RelyingParty.Failure :: enum Failure
+enum SignatureCounterPolicy :: enum SignatureCounterPolicy
+enum UserVerificationRequirement :: enum UserVerificationRequirement
+enum.case AttestationObject.Failure.malformedField(_:) :: case malformedField(String)
+enum.case AttestationObject.Failure.missingField(_:) :: case missingField(String)
+enum.case AttestationObject.Failure.notAMap :: case notAMap
+enum.case AuthenticatorAttachment.crossPlatform :: case crossPlatform
+enum.case AuthenticatorAttachment.platform :: case platform
+enum.case AuthenticatorData.Failure.credentialIDLengthExceedsData(declared:) :: case credentialIDLengthExceedsData(declared: Int)
+enum.case AuthenticatorData.Failure.credentialIDTooLong(_:) :: case credentialIDTooLong(Int)
+enum.case AuthenticatorData.Failure.trailingBytes(count:) :: case trailingBytes(count: Int)
+enum.case AuthenticatorData.Failure.truncated(expected:actual:) :: case truncated(expected: Int, actual: Int)
+enum.case Base64URL.Failure.invalidCharacters :: case invalidCharacters
+enum.case CBOR.Failure.duplicateKey(at:) :: case duplicateKey(at: Int)
+enum.case CBOR.Failure.indefiniteLength(at:) :: case indefiniteLength(at: Int)
+enum.case CBOR.Failure.integerOutOfRange(at:) :: case integerOutOfRange(at: Int)
+enum.case CBOR.Failure.invalidText(at:) :: case invalidText(at: Int)
+enum.case CBOR.Failure.nestingTooDeep(at:) :: case nestingTooDeep(at: Int)
+enum.case CBOR.Failure.nonCanonicalInteger(at:) :: case nonCanonicalInteger(at: Int)
+enum.case CBOR.Failure.trailingBytes(at:) :: case trailingBytes(at: Int)
+enum.case CBOR.Failure.truncated(at:) :: case truncated(at: Int)
+enum.case CBOR.Failure.unsupportedKeyType(at:) :: case unsupportedKeyType(at: Int)
+enum.case CBOR.Failure.unsupportedMajorType(_:at:) :: case unsupportedMajorType(UInt8, at: Int)
+enum.case CBOR.Failure.unsupportedSimpleValue(at:) :: case unsupportedSimpleValue(at: Int)
+enum.case CBOR.Key.int(_:) :: case int(Int64)
+enum.case CBOR.Key.text(_:) :: case text(String)
+enum.case CBOR.array(_:) :: case array([CBOR])
+enum.case CBOR.boolean(_:) :: case boolean(Bool)
+enum.case CBOR.bytes(_:) :: case bytes([UInt8])
+enum.case CBOR.map(_:) :: case map([Key : CBOR])
+enum.case CBOR.negative(_:) :: case negative(Int64)
+enum.case CBOR.null :: case null
+enum.case CBOR.text(_:) :: case text(String)
+enum.case CBOR.unsigned(_:) :: case unsigned(UInt64)
+enum.case COSEPublicKey.Algorithm.eddsa :: case eddsa
+enum.case COSEPublicKey.Algorithm.es256 :: case es256
+enum.case COSEPublicKey.Algorithm.es384 :: case es384
+enum.case COSEPublicKey.Algorithm.mldsa65 :: case mldsa65
+enum.case COSEPublicKey.Algorithm.mldsa87 :: case mldsa87
+enum.case COSEPublicKey.Failure.algorithmCurveMismatch(algorithm:curve:) :: case algorithmCurveMismatch(algorithm: Int64, curve: Int64)
+enum.case COSEPublicKey.Failure.invalidPublicKey :: case invalidPublicKey
+enum.case COSEPublicKey.Failure.malformedCoordinate(label:expected:actual:) :: case malformedCoordinate(label: Int64, expected: Int, actual: Int)
+enum.case COSEPublicKey.Failure.malformedField(label:) :: case malformedField(label: Int64)
+enum.case COSEPublicKey.Failure.missingField(label:) :: case missingField(label: Int64)
+enum.case COSEPublicKey.Failure.notAMap :: case notAMap
+enum.case COSEPublicKey.Failure.privateKeyPresent :: case privateKeyPresent
+enum.case COSEPublicKey.Failure.unsupportedAlgorithm(_:) :: case unsupportedAlgorithm(Int64)
+enum.case COSEPublicKey.Failure.unsupportedKeyType(_:) :: case unsupportedKeyType(Int64)
+enum.case CollectedClientData.Failure.invalidJSON :: case invalidJSON
+enum.case CollectedClientData.Failure.malformedChallenge :: case malformedChallenge
+enum.case RelyingParty.AlgorithmOffer.classicalOnly :: case classicalOnly
+enum.case RelyingParty.AlgorithmOffer.postQuantumFirst :: case postQuantumFirst
+enum.case RelyingParty.Failure.assertionSignatureInvalid :: case assertionSignatureInvalid
+enum.case RelyingParty.Failure.attestationSignatureInvalid :: case attestationSignatureInvalid
+enum.case RelyingParty.Failure.challengeMismatch :: case challengeMismatch
+enum.case RelyingParty.Failure.credentialMismatch :: case credentialMismatch
+enum.case RelyingParty.Failure.malformedAttestation :: case malformedAttestation
+enum.case RelyingParty.Failure.missingAttestedCredential :: case missingAttestedCredential
+enum.case RelyingParty.Failure.relyingPartyMismatch :: case relyingPartyMismatch
+enum.case RelyingParty.Failure.signatureCounterRegressed(stored:received:) :: case signatureCounterRegressed(stored: UInt32, received: UInt32)
+enum.case RelyingParty.Failure.unsupportedAttestationFormat(_:) :: case unsupportedAttestationFormat(String)
+enum.case RelyingParty.Failure.untrustedOrigin(_:) :: case untrustedOrigin(String)
+enum.case RelyingParty.Failure.userNotPresent :: case userNotPresent
+enum.case RelyingParty.Failure.userNotVerified :: case userNotVerified
+enum.case RelyingParty.Failure.wrongCeremonyType(expected:actual:) :: case wrongCeremonyType(expected: String, actual: String)
+enum.case SignatureCounterPolicy.allowWhenBackedUp :: case allowWhenBackedUp
+enum.case SignatureCounterPolicy.refuseWhenStalled :: case refuseWhenStalled
+enum.case SignatureCounterPolicy.report :: case report
+enum.case UserVerificationRequirement.discouraged :: case discouraged
+enum.case UserVerificationRequirement.preferred :: case preferred
+enum.case UserVerificationRequirement.required :: case required
+func.op AttestationObject.Failure.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op AuthenticatorAttachment.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op AuthenticatorData.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op AuthenticatorData.AttestedCredential.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op AuthenticatorData.Failure.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op AuthenticatorData.Flags.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op Base64URL.Failure.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op CBOR.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op CBOR.Failure.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op CBOR.Key.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op COSEPublicKey.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op COSEPublicKey.Algorithm.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op COSEPublicKey.Failure.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op Challenge.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op CollectedClientData.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op CollectedClientData.Failure.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op CredentialDescriptor.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op PublicKeyCredentialCreationOptions.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op PublicKeyCredentialCreationOptions.==(_:_:) :: static func == (lhs: PublicKeyCredentialCreationOptions, rhs: PublicKeyCredentialCreationOptions) -> Bool
+func.op PublicKeyCredentialRequestOptions.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op RegisteredCredential.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op RelyingParty.AlgorithmOffer.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op RelyingParty.Failure.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op SignatureCounterPolicy.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op UserEntity.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op UserVerificationRequirement.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op VerifiedAuthentication.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+init AttestationObject.init(_:) :: init(_ bytes: [UInt8]) throws
+init AuthenticationResponse.init(credentialID:clientDataJSON:authenticatorData:signature:userHandle:) :: init(credentialID: [UInt8], clientDataJSON: [UInt8], authenticatorData: [UInt8], signature: [UInt8], userHandle: [UInt8]?)
+init AuthenticatorAttachment.init(from:) :: init(from decoder: any Decoder) throws
+init AuthenticatorAttachment.init(rawValue:) :: init?(rawValue: String)
+init AuthenticatorData.init(_:) :: init(_ bytes: [UInt8]) throws
+init COSEPublicKey.Algorithm.init(from:) :: init(from decoder: any Decoder) throws
+init COSEPublicKey.Algorithm.init(rawValue:) :: init?(rawValue: Int)
+init COSEPublicKey.init(_:) :: init(_ bytes: [UInt8]) throws
+init COSEPublicKey.init(_:) :: init(_ value: CBOR) throws
+init COSEPublicKey.init(from:) :: init(from decoder: any Decoder) throws
+init Challenge.init(_:) :: init(_ bytes: [UInt8])
+init CollectedClientData.init(_:) :: init(_ bytes: [UInt8]) throws
+init CredentialDescriptor.init(_:) :: init(_ id: [UInt8])
+init RegisteredCredential.init(from:) :: init(from decoder: any Decoder) throws
+init RegisteredCredential.init(id:publicKey:signCount:isBackupEligible:isBackedUp:aaguid:attestationFormat:) :: init(id: [UInt8], publicKey: COSEPublicKey, signCount: UInt32, isBackupEligible: Bool, isBackedUp: Bool, aaguid: [UInt8], attestationFormat: String)
+init RegistrationResponse.init(clientDataJSON:attestationObject:) :: init(clientDataJSON: [UInt8], attestationObject: [UInt8])
+init RelyingParty.init(id:name:origins:algorithmOffer:) :: init(id: String, name: String, origins: Set<String>, algorithmOffer: AlgorithmOffer = .postQuantumFirst)
+init UserEntity.init(id:name:displayName:) :: init(id: [UInt8], name: String, displayName: String)
+init UserVerificationRequirement.init(from:) :: init(from decoder: any Decoder) throws
+init UserVerificationRequirement.init(rawValue:) :: init?(rawValue: String)
+init VerifiedAuthentication.init(credentialID:newSignCount:userVerified:isBackedUp:counterStalled:) :: init(credentialID: [UInt8], newSignCount: UInt32, userVerified: Bool, isBackedUp: Bool, counterStalled: Bool)
+method AuthenticatorAttachment.encode(to:) :: func encode(to encoder: any Encoder) throws
+method AuthenticatorAttachment.hash(into:) :: func hash(into hasher: inout Hasher)
+method COSEPublicKey.Algorithm.encode(to:) :: func encode(to encoder: any Encoder) throws
+method COSEPublicKey.Algorithm.hash(into:) :: func hash(into hasher: inout Hasher)
+method CredentialDescriptor.encode(to:) :: func encode(to encoder: any Encoder) throws
+method PublicKeyCredentialCreationOptions.encode(to:) :: func encode(to encoder: any Encoder) throws
+method PublicKeyCredentialRequestOptions.encode(to:) :: func encode(to encoder: any Encoder) throws
+method RelyingParty.authenticationOptions(challenge:allowing:userVerification:) :: func authenticationOptions(challenge: Challenge, allowing: [[UInt8]], userVerification: UserVerificationRequirement = .required) -> PublicKeyCredentialRequestOptions
+method RelyingParty.registrationOptions(for:challenge:excluding:userVerification:attachment:) :: func registrationOptions(for user: UserEntity, challenge: Challenge, excluding: [[UInt8]] = [], userVerification: UserVerificationRequirement = .required, attachment: AuthenticatorAttachment? = nil) -> PublicKeyCredentialCreationOptions
+method RelyingParty.verifyAuthentication(_:expecting:against:requiringUserVerification:counterPolicy:) :: func verifyAuthentication(_ response: AuthenticationResponse, expecting challenge: Challenge, against credential: RegisteredCredential, requiringUserVerification: Bool = true, counterPolicy: SignatureCounterPolicy = .refuseWhenStalled) throws -> VerifiedAuthentication
+method RelyingParty.verifyRegistration(_:expecting:requiringUserVerification:) :: func verifyRegistration(_ response: RegistrationResponse, expecting challenge: Challenge, requiringUserVerification: Bool = true) throws -> RegisteredCredential
+method UserVerificationRequirement.encode(to:) :: func encode(to encoder: any Encoder) throws
+method UserVerificationRequirement.hash(into:) :: func hash(into hasher: inout Hasher)
+property AttestationObject.Failure.localizedDescription :: var localizedDescription: String { get }
+property AttestationObject.authenticatorData :: let authenticatorData: AuthenticatorData
+property AttestationObject.format :: let format: String
+property AttestationObject.rawAuthenticatorData :: let rawAuthenticatorData: [UInt8]
+property AttestationObject.statement :: let statement: [CBOR.Key : CBOR]
+property AuthenticationResponse.authenticatorData :: let authenticatorData: [UInt8]
+property AuthenticationResponse.clientDataJSON :: let clientDataJSON: [UInt8]
+property AuthenticationResponse.credentialID :: let credentialID: [UInt8]
+property AuthenticationResponse.signature :: let signature: [UInt8]
+property AuthenticationResponse.userHandle :: let userHandle: [UInt8]?
+property AuthenticatorAttachment.hashValue :: var hashValue: Int { get }
+property AuthenticatorData.AttestedCredential.aaguid :: let aaguid: [UInt8]
+property AuthenticatorData.AttestedCredential.credentialID :: let credentialID: [UInt8]
+property AuthenticatorData.AttestedCredential.publicKey :: let publicKey: COSEPublicKey
+property AuthenticatorData.Failure.localizedDescription :: var localizedDescription: String { get }
+property AuthenticatorData.Flags.backupEligible :: let backupEligible: Bool
+property AuthenticatorData.Flags.hasAttestedCredentialData :: let hasAttestedCredentialData: Bool
+property AuthenticatorData.Flags.hasExtensionData :: let hasExtensionData: Bool
+property AuthenticatorData.Flags.isBackedUp :: let isBackedUp: Bool
+property AuthenticatorData.Flags.userPresent :: let userPresent: Bool
+property AuthenticatorData.Flags.userVerified :: let userVerified: Bool
+property AuthenticatorData.attestedCredential :: let attestedCredential: AttestedCredential?
+property AuthenticatorData.extensionOutput :: let extensionOutput: [UInt8]?
+property AuthenticatorData.flags :: let flags: Flags
+property AuthenticatorData.relyingPartyIDHash :: let relyingPartyIDHash: [UInt8]
+property AuthenticatorData.signCount :: let signCount: UInt32
+property Base64URL.Failure.localizedDescription :: var localizedDescription: String { get }
+property CBOR.Failure.localizedDescription :: var localizedDescription: String { get }
+property COSEPublicKey.Algorithm.hashValue :: var hashValue: Int { get }
+property COSEPublicKey.Failure.localizedDescription :: var localizedDescription: String { get }
+property COSEPublicKey.algorithm :: let algorithm: Algorithm
+property COSEPublicKey.keyData :: let keyData: [UInt8]
+property Challenge.bytes :: let bytes: [UInt8]
+property CollectedClientData.Failure.localizedDescription :: var localizedDescription: String { get }
+property CollectedClientData.challenge :: let challenge: [UInt8]
+property CollectedClientData.crossOrigin :: let crossOrigin: Bool
+property CollectedClientData.origin :: let origin: String
+property CollectedClientData.raw :: let raw: [UInt8]
+property CollectedClientData.type :: let type: String
+property CredentialDescriptor.id :: let id: [UInt8]
+property PublicKeyCredentialCreationOptions.algorithms :: let algorithms: [COSEPublicKey.Algorithm]
+property PublicKeyCredentialCreationOptions.attachment :: let attachment: AuthenticatorAttachment?
+property PublicKeyCredentialCreationOptions.challenge :: let challenge: [UInt8]
+property PublicKeyCredentialCreationOptions.excludeCredentials :: let excludeCredentials: [CredentialDescriptor]
+property PublicKeyCredentialCreationOptions.relyingParty :: let relyingParty: (id: String, name: String)
+property PublicKeyCredentialCreationOptions.timeout :: let timeout: Int
+property PublicKeyCredentialCreationOptions.user :: let user: UserEntity
+property PublicKeyCredentialCreationOptions.userVerification :: let userVerification: UserVerificationRequirement
+property PublicKeyCredentialRequestOptions.allowCredentials :: let allowCredentials: [CredentialDescriptor]
+property PublicKeyCredentialRequestOptions.challenge :: let challenge: [UInt8]
+property PublicKeyCredentialRequestOptions.relyingPartyID :: let relyingPartyID: String
+property PublicKeyCredentialRequestOptions.timeout :: let timeout: Int
+property PublicKeyCredentialRequestOptions.userVerification :: let userVerification: UserVerificationRequirement
+property RegisteredCredential.aaguid :: let aaguid: [UInt8]
+property RegisteredCredential.attestationFormat :: let attestationFormat: String
+property RegisteredCredential.id :: let id: [UInt8]
+property RegisteredCredential.isBackedUp :: let isBackedUp: Bool
+property RegisteredCredential.isBackupEligible :: let isBackupEligible: Bool
+property RegisteredCredential.publicKey :: let publicKey: COSEPublicKey
+property RegisteredCredential.signCount :: let signCount: UInt32
+property RegistrationResponse.attestationObject :: let attestationObject: [UInt8]
+property RegistrationResponse.clientDataJSON :: let clientDataJSON: [UInt8]
+property RelyingParty.Failure.localizedDescription :: var localizedDescription: String { get }
+property RelyingParty.algorithmOffer :: let algorithmOffer: AlgorithmOffer
+property RelyingParty.id :: let id: String
+property RelyingParty.name :: let name: String
+property RelyingParty.offeredAlgorithms :: var offeredAlgorithms: [COSEPublicKey.Algorithm] { get }
+property RelyingParty.origins :: let origins: Set<String>
+property UserEntity.displayName :: let displayName: String
+property UserEntity.id :: let id: [UInt8]
+property UserEntity.name :: let name: String
+property UserVerificationRequirement.hashValue :: var hashValue: Int { get }
+property VerifiedAuthentication.counterStalled :: let counterStalled: Bool
+property VerifiedAuthentication.credentialID :: let credentialID: [UInt8]
+property VerifiedAuthentication.isBackedUp :: let isBackedUp: Bool
+property VerifiedAuthentication.newSignCount :: let newSignCount: UInt32
+property VerifiedAuthentication.userVerified :: let userVerified: Bool
+struct AttestationObject :: struct AttestationObject
+struct AuthenticationResponse :: struct AuthenticationResponse
+struct AuthenticatorData :: struct AuthenticatorData
+struct AuthenticatorData.AttestedCredential :: struct AttestedCredential
+struct AuthenticatorData.Flags :: struct Flags
+struct COSEPublicKey :: struct COSEPublicKey
+struct Challenge :: struct Challenge
+struct CollectedClientData :: struct CollectedClientData
+struct CredentialDescriptor :: struct CredentialDescriptor
+struct PublicKeyCredentialCreationOptions :: struct PublicKeyCredentialCreationOptions
+struct PublicKeyCredentialRequestOptions :: struct PublicKeyCredentialRequestOptions
+struct RegisteredCredential :: struct RegisteredCredential
+struct RegistrationResponse :: struct RegistrationResponse
+struct RelyingParty :: struct RelyingParty
+struct UserEntity :: struct UserEntity
+struct VerifiedAuthentication :: struct VerifiedAuthentication
+type.method Base64URL.decode(_:) :: static func decode(_ text: String) throws -> [UInt8]
+type.method Base64URL.encode(_:) :: static func encode(_ bytes: [UInt8]) -> String
+type.method CBOR.decode(_:) :: static func decode(_ bytes: [UInt8]) throws -> CBOR
+type.method CBOR.decodePrefix(_:) :: static func decodePrefix(_ bytes: [UInt8]) throws -> (value: CBOR, consumed: Int)
+type.method Challenge.random(byteCount:using:) :: static func random<Generator>(byteCount: Int = 32, using generator: inout Generator) -> Challenge where Generator : RandomNumberGenerator
+type.property AuthenticatorData.maximumCredentialIDLength :: static let maximumCredentialIDLength: Int
+type.property AuthenticatorData.minimumLength :: static let minimumLength: Int
+type.property CBOR.maximumNesting :: static let maximumNesting: Int
+type.property COSEPublicKey.Algorithm.classicalPreferenceOrder :: static let classicalPreferenceOrder: [Algorithm]
+type.property COSEPublicKey.Algorithm.preferenceOrder :: static var preferenceOrder: [Algorithm] { get }
+type.property RelyingParty.defaultTimeout :: static let defaultTimeout: Int
