@@ -69,8 +69,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/SwiftSigning.git",
       "state" : {
-        "revision" : "2aba92b85d77184d62a178a1ee64d503d517779f",
-        "version" : "1.0.0"
+        "revision" : "9eef1649a28dabe95de5965946c5496290874550",
+        "version" : "1.1.0"
       }
     }
   ],
