@@ -3,21 +3,16 @@
 **Active feature:** none in flight. Phases 1–3 of the roadmap are done: both ceremonies, both
 option sets, and the `SwiftIdentity` adapter. What remains is **evidence**, not code.
 
-**Last updated:** 2026-09-08, except for this note. **2026-12-08:** 0.4.0 is prepared and not
-tagged. It adds ES384 (COSE -35) and offers it first; `swift test` ran 156 tests that day.
-**2026-12-08, later:** 0.5.0 is prepared on `feat/mldsa-passkeys` and not tagged. It adds ML-DSA
-passkeys (COSE -50 and -49, RFC 9964), verified through SwiftSigning 0.2.x and offered first
-wherever the process can verify ML-DSA; `RelyingParty.AlgorithmOffer.classicalOnly` pins the
-0.4.0 offer. `swift test` ran 199 tests. What breaks for consumers and hosts is at the top of the
-0.5.0 section of `CHANGELOG.md`. Not done: a ceremony with a real ML-DSA authenticator, the
-external bar for ML-DSA, and any run on Linux. The rest of this file describes the package as
-of 0.1.0 and was not re-checked.
-**Branch:** `main`, clean, pushed to `github.com/jpurnell/SwiftWebAuthn` (**private**). Tagged
-**`0.1.0`** on 2026-09-10, once the bar set for it was met: a real ceremony verified end to end,
-and the external bar run against three other implementations.
-**State:** **103 tests** across two test targets, `quality-gate --no-cache` **0 errors, 0
-warnings, 45 of 45 checkers**, documentation coverage 100%.
-**Depends on:** `SwiftIdentity` **1.0.0 or later (`from: "1.0.0"`)** (public mirror `jpurnell/swift-identity`; was 0.1.0 when this line was written), consumed only by the adapter product.
+**Last updated:** 2026-12-13. **1.0.0 is tagged** (see `project/summaries/2026-12-13_SwiftWebAuthn_1.0.0.md`
+for the tag, the gate output and what is still the owner's: the push and the consumer repins).
+The public API of both products is frozen (`project/api/`, `scripts/check-api.sh`, the Stability
+article in the DocC catalog). Between 0.5.3 and 1.0.0 only tests, docs and the API tooling changed.
+**Branch:** `main`, pushed to `github.com/jpurnell/SwiftWebAuthn` (**public**). Tags `0.1.0` to `0.5.3`
+are on origin; `1.0.0` is created locally and pushed by the owner (`git push origin main --follow-tags`).
+**State:** 216 tests on macOS (201 on Linux, where the macOS-only capture tool is excluded),
+`quality-gate --no-cache` 0 errors, 0 warnings. ML-DSA and ES384 are checked against OpenSSL
+vectors only: no authenticator capture, no external-bar run for them.
+**Depends on:** swift-crypto 5.2.0, SwiftSigning 1.0.0, swift-identity 1.0.0 (adapter only), all `from:`.
 
 ## What this package is
 
@@ -134,8 +129,8 @@ on disk has already been proved.
 ## Open
 
 - **`.quality-gate.yml` names the judgement corpus** and says why in the file: deleting the block
-  would not fail the consistency checker, it would make it *skip*. Path is relative. Revisit if
-  this package is ever made public.
+  would not fail the consistency checker, it would make it *skip*. Path is relative. This package
+  is public now; a clone without the corpus checkout has to drop the block.
 - ~~**No tag.**~~ **0.1.0, 2026-09-10.** The bar — a real ceremony verified end to end — was met
   on 2026-09-08, and the external bar followed. A version number is a claim that this works
   against a device, and now one does.

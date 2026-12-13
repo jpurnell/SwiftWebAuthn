@@ -10,9 +10,6 @@
 # matches nothing and excludes nothing.
 docTarget: SwiftWebAuthn
 
-excludedCheckers:
-  - disk-clean
-
 enabledCheckers:
   - all
   - logging
@@ -31,7 +28,8 @@ status:
 # reference to a sibling repository here, it is build tooling rather than product, and it
 # resolves to a checkout beside this one.
 #
-# If this package is ever made public, this block is what to revisit.
+# This package is public (GitHub, jpurnell/SwiftWebAuthn); the corpus checkout beside it is not, so
+# this block is what a clone without the corpus has to revisit.
 consistency:
   corpusPath: ../org-judgement-corpus
   projectID: SwiftWebAuthn

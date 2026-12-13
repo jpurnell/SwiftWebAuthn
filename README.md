@@ -20,7 +20,8 @@ checks the specification's steps in order, and refuses everything it does not un
 
 ## Status
 
-**0.5.3: implemented and in use**, pre-1.0. Registration and authentication ceremonies are
+**Version 1.0.0: the public API is frozen** (see the Stability article in the DocC catalog and
+`project/api/`). Registration and authentication ceremonies are
 verified step by step from the W3C specification: CBOR and COSE parsing, ML-DSA-87, ML-DSA-65,
 ES384, ES256 and Ed25519, origin and RP ID checks, and signature-counter clone detection that
 reads the backup flags.
@@ -78,7 +79,16 @@ maintained one; it has not been reached. The external bar has not been run for M
 
 ## Requirements
 
-Swift 6.2+, macOS 14+. swift-crypto 5.2.0 or later; SwiftSigning 0.3.x.
+Swift 6.2+, macOS 14+, and Linux (built and tested on x86_64 with Swift 6.4.3). Dependencies:
+swift-crypto 5.2.0 or later, SwiftSigning version 1.0.0 or later, and swift-identity version
+1.0.0 or later (the adapter product only). Add this package at version 1.0.0 or later.
+
+## Versioning
+
+Semantic Versioning from 1.0.0. Removing or changing a frozen symbol, the stored JSON of
+`RegisteredCredential` and `COSEPublicKey`, or the default `.postQuantumFirst` offer is a major
+version. A new `COSEPublicKey.Algorithm` case is a **minor** version: end every `switch` over it
+with `@unknown default`. `scripts/check-api.sh` guards the surface. The repository is public.
 
 ## License
 

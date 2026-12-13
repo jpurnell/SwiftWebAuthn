@@ -7,6 +7,50 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-12-13
+
+The public API is frozen. **No source change since 0.5.3** apart from one documentation comment
+(the `@unknown default` advice on `COSEPublicKey.Algorithm`); this release adds the evidence and
+the promise, and the version number.
+
+### What 1.0.0 promises
+Both products, `SwiftWebAuthn` and `SwiftWebAuthnIdentity`, are frozen by name and shape: 248 and
+24 public symbols, committed in `project/api/` and checked by `scripts/check-api.sh`. Also frozen:
+the stored JSON of `RegisteredCredential` and `COSEPublicKey`; failing closed on anything not
+understood; and the default `RelyingParty` offer, `.postQuantumFirst` (`.classicalOnly` keeps the
+0.4.0 offer). A new `COSEPublicKey.Algorithm` case is a **minor** release, so end every `switch`
+over it with `@unknown default`. The full policy is the Stability article in the DocC catalog.
+
+### Added
+- `scripts/check-api.sh` and `project/api/`: the public symbol lists, a breaking-change check
+  against the last tag (`swift package diagnose-api-breaking-changes`), and a check that no
+  swift-crypto or SwiftSigning type appears in a public signature. The adapter product exposes
+  SwiftIdentity 1.x types by design.
+- Tests (216 on macOS, 201 on Linux): the manifest policy (no branch, revision, path, exact,
+  `upToNextMinor`, 0.x or pre-release dependency), the stored JSON of ES384, ML-DSA-87 and
+  ML-DSA-65 credentials written out as text, and public-API contract tests with no `@testable`.
+- DocC: the Stability article.
+
+### Dependencies
+swift-crypto from 5.2.0, SwiftSigning from 1.0.0 and swift-identity from 1.0.0 (unchanged from
+0.5.3). Built and tested on Linux x86_64 with Swift 6.4.3.
+
+### Migration, for everyone coming from before 0.5.3
+Nothing breaks between 0.5.3 and 1.0.0. The breaks since 0.3.0 are in earlier entries, and 1.0.0
+carries all of them:
+- **0.4.0** added `COSEPublicKey.Algorithm.es384` and offers it first: a `switch` over `Algorithm`
+  with no `default` stopped compiling; a consumer that rebuilds stored keys itself must accept
+  `keyData` of 97 bytes for it.
+- **0.5.0** added `.mldsa87` and `.mldsa65` (stored keys up to 2,592 bytes, signatures up to
+  4,627), made `Algorithm.preferenceOrder` computed, and refuses a registered key whose algorithm
+  was not offered. Read "What breaks" under 0.5.0, including the fleet rule that every node must
+  give the same answer; `.classicalOnly` restores the 0.4.0 offer.
+- **0.5.1 to 0.5.3** moved dependency requirements only.
+
+### Not verified
+ML-DSA and ES384 passkeys are checked against OpenSSL vectors only, with no capture from a real
+authenticator and no external-bar run. The README says so.
+
 ## [0.5.3] — 2026-12-12
 
 Dependency requirements only; no source change. The SwiftIdentity requirement moves from the dual
@@ -393,7 +437,8 @@ them skipped. Only the zero signature-counter path has met real hardware.
 
 The proposal came before the code, and the code came before this entry claimed anything.
 
-[Unreleased]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.3...HEAD
+[Unreleased]: https://github.com/jpurnell/SwiftWebAuthn/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.3...1.0.0
 [0.5.3]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.2...0.5.3
 [0.5.2]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.1...0.5.2
 [0.5.1]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.0...0.5.1

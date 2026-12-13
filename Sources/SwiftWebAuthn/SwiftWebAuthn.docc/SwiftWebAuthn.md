@@ -89,6 +89,10 @@ That decides new credentials. One that is already stored keeps verifying.
 
 ## Topics
 
+### Stability
+
+- <doc:Stability>
+
 ### Ceremonies
 
 - ``RelyingParty``

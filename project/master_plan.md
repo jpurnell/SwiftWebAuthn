@@ -43,7 +43,7 @@ password.
 - **Concurrency:** Swift 6 strict concurrency throughout
 - **`swift-crypto`** (5.2.0 or later) — P-384, P-256 and Ed25519 verification, SHA-256. Nothing
   cryptographic is implemented in this package.
-- **SwiftSigning** (0.3.x) — ML-DSA-87 and ML-DSA-65 verification in the COSE format, and the
+- **SwiftSigning** (1.x, from 1.0.0) — ML-DSA-87 and ML-DSA-65 verification in the COSE format, and the
   run-time answer to whether this process can verify ML-DSA. Its backport trait for Apple
   operating systems before 26 is the root application's to enable, never this package's.
 - **`swift-docc-plugin`** — the documentation catalogue the gate requires.
@@ -146,6 +146,10 @@ bytes and re-encoding a parsed structure produces different ones.
 
 ### What's Working
 - [x] SwiftWebAuthn
+- [x] **1.0.0 (2026-12-13)** — public API of both products frozen on purpose (`project/api/`: 248 and 24
+      symbols, `scripts/check-api.sh`), stored JSON pinned for all five algorithms, manifest policy and
+      public-contract tests, Stability article, Linux built and tested; approved plan
+      `project/plans/upcoming/OneZeroOnePager.md`
 - [x] Proposal approved 2026-09-08, all four open questions answered
 - [x] ADR-001 and ADR-002 recorded
 - [x] **CBOR subset decoder** — 22 tests, the refusals outnumbering the shapes
@@ -187,9 +191,9 @@ bytes and re-encoding a parsed structure produces different ones.
       OpenSSL only. Which parameter set an authenticator chooses when -50 is offered first is
       not known
 - [ ] **The external bar for ML-DSA**: the other implementations judged on the same ML-DSA bytes
-- [ ] **Linux with ML-DSA**: not built or tested
-- [ ] **Consumers that rebuild stored keys** must handle the two new algorithms before they
-      take 0.5.0; the CHANGELOG says what breaks
+- [x] ~~**Linux with ML-DSA**: not built or tested~~ Built and tested on Linux x86_64, Swift 6.4.3, 2026-12-13: 201 tests passed, ML-DSA verification included (1.0.0)
+- [x] ~~**Consumers that rebuild stored keys** must handle the two new algorithms before they
+      take 0.5.0; the CHANGELOG says what breaks~~ Carried into 1.0.0's migration note
 
 ---
 
@@ -254,7 +258,7 @@ This principle is operationalized in the **Adversarial Review** step of `design_
 
 ---
 
-**Last Updated:** 2026-12-12 — 0.5.3 repinned to SwiftIdentity `from: "1.0.0"` and SwiftSigning `from: "1.0.0"` (no code change); previously: 2026-12-11 — 0.5.2 widened the SwiftIdentity range to `0.11.0..<2.0.0` so 1.0.0 resolves (no code change); previously: 2026-12-08 — 0.5.1 moved the SwiftSigning requirement to the 0.3 series (no other change); previously, reconciled for 0.5.0: SwiftSigning added to the technology
+**Last Updated:** 2026-12-13 — 1.0.0 reconciled: Current Status gains the 1.0.0 item, the Linux-with-ML-DSA and consumer-migration items are struck through with what happened, SwiftSigning is 1.x in the technology stack, and the repository is recorded as public; previously: 2026-12-12 — 0.5.3 repinned to SwiftIdentity `from: "1.0.0"` and SwiftSigning `from: "1.0.0"` (no code change); previously: 2026-12-11 — 0.5.2 widened the SwiftIdentity range to `0.11.0..<2.0.0` so 1.0.0 resolves (no code change); previously: 2026-12-08 — 0.5.1 moved the SwiftSigning requirement to the 0.3 series (no other change); previously, reconciled for 0.5.0: SwiftSigning added to the technology
 stack with swift-crypto's new minimum; ML-DSA and `AlgorithmOffer` added to Key Types; decisions
 8 to 10 recorded; ML-DSA added to Current Status and four items to What's Next; the Future item
 that set a bar for ML-DSA struck through with a note that it shipped without the bar being met.

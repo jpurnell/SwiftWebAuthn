@@ -27,6 +27,10 @@ public struct COSEPublicKey: Sendable, Equatable, Codable {
     /// ``mldsa65`` in 0.5.0 — minor releases, which before 1.0 is where a breaking change
     /// belongs — and not in a patch.
     ///
+    /// **From 1.0.0 a new case is a minor release.** End every `switch` over this enum with
+    /// `@unknown default`, so that a later minor release compiles and the new algorithm is
+    /// handled as one you do not know. The raw identifiers of the cases that exist are frozen.
+    ///
     /// ## ML-DSA
     ///
     /// RFC 9964 registers ML-DSA for COSE and is the only normative basis for it here: Web
