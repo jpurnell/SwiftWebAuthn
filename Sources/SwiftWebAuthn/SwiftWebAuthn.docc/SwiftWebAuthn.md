@@ -87,6 +87,38 @@ let party = RelyingParty(
 
 That decides new credentials. One that is already stored keeps verifying.
 
+## The PRF extension
+
+A passkey can also produce key material: the PRF extension (WebAuthn Level 3, section
+10.1.4) asks the authenticator for 32 bytes that depend on the credential and on an input the
+relying party chooses. The same credential and input give the same bytes every time, so
+they can unwrap a key that was wrapped under them earlier.
+
+```swift
+// In practice: an unpredictable input kept with the wrapped key, a random challenge,
+// and the credential ID stored at registration.
+let vaultInput = Array("vault restricted v1".utf8)
+let unlockChallenge = Challenge([0x01, 0x02, 0x03, 0x04])
+let credentialID: [UInt8] = [0x0A, 0x0B, 0x0C]
+
+let prfOptions = party.authenticationOptions(challenge: unlockChallenge, allowing: [credentialID])
+    .evaluatingPRF(PRFInput(first: vaultInput))
+
+// The browser runs the ceremony and posts back its client extension results as JSON.
+// Verify the assertion first; only then read the PRF output.
+let extensionResultsJSON = Array(
+    #"{"prf":{"results":{"first":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"}}}"#.utf8
+)
+let prfOutput = try PRFClientOutput(clientExtensionResults: extensionResultsJSON)
+let keyMaterial = prfOutput.results?.first
+```
+
+The bytes are **not covered by the assertion's signature**: the browser returns them beside it.
+Use them only as key material under an authenticated encryption that refuses a wrong key,
+and only after the assertion has verified. Ask at registration with
+``PublicKeyCredentialCreationOptions/requestingPRF()`` to learn whether a new credential
+supports the extension at all.
+
 ## Topics
 
 ### Stability
@@ -104,3 +136,9 @@ That decides new credentials. One that is already stored keeps verifying.
 - ``COSEPublicKey``
 - ``COSEPublicKey/Algorithm``
 - ``RelyingParty/AlgorithmOffer``
+
+### Extensions
+
+- ``PRFInput``
+- ``PRFOutput``
+- ``PRFClientOutput``

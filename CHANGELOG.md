@@ -9,6 +9,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **The PRF extension** (WebAuthn Level 3, section 10.1.4). Every change is additive; the 1.0
+  API check reports no breaking change, and the inventory gains 27 symbols:
+  - `PublicKeyCredentialRequestOptions.evaluatingPRF(_:)` encodes
+    `extensions: {prf: {eval: {first, second?}}}`, each input base64url. `prf` reads it back.
+  - `PublicKeyCredentialCreationOptions.requestingPRF()` encodes `extensions: {prf: {}}`.
+    `requestsPRF` reads it back.
+  - `PRFClientOutput(clientExtensionResults:)` reads `enabled` and `results.first`/`second`
+    from the JSON form of the client extension results. It checks each output is exactly 32
+    bytes and refuses a malformed `prf` member instead of reading it as absent.
+  - `PRFOutput`, whose description is redacted.
+  - The documentation says plainly that PRF output is not covered by the assertion's
+    signature.
+  - 14 tests. The expected base64url values come from Python, not from this package's encoder.
+  - `evalByCredential` is not offered. Nothing needs it yet, and a single input to every allowed
+    credential covers wrapping one key per credential.
+
 - `webauthn-capture` asks for the PRF extension (WebAuthn Level 3, section 10.1.4) in both
   ceremonies and reports, for each one, whether a value came back, its length and the first 8
   bytes of its SHA-256, never the value. The page keeps every step, and each line is also
@@ -23,6 +39,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   registration kept the credential or its PRF secret, or it was never replaced. The credential
   ID from the first run was overwritten, so it cannot be compared. To be checked when the
   library tests use two distinct credentials.
+
+### Fixed
+
+- `scripts/check-api.sh` failed from 1.0.0 on: its `@_exported` check grepped every file under
+  `Sources`, and matched the Stability article's sentence that describes the check. It now
+  matches only an `@_exported import` declaration in a Swift file, and still catches one.
 
 ## [1.0.0] — 2026-12-13
 

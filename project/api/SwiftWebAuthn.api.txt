@@ -9,6 +9,7 @@ enum CBOR.Key :: enum Key
 enum COSEPublicKey.Algorithm :: enum Algorithm
 enum COSEPublicKey.Failure :: enum Failure
 enum CollectedClientData.Failure :: enum Failure
+enum PRFClientOutput.Failure :: enum Failure
 enum RelyingParty.AlgorithmOffer :: enum AlgorithmOffer
 enum RelyingParty.Failure :: enum Failure
 enum SignatureCounterPolicy :: enum SignatureCounterPolicy
@@ -60,6 +61,8 @@ enum.case COSEPublicKey.Failure.unsupportedAlgorithm(_:) :: case unsupportedAlgo
 enum.case COSEPublicKey.Failure.unsupportedKeyType(_:) :: case unsupportedKeyType(Int64)
 enum.case CollectedClientData.Failure.invalidJSON :: case invalidJSON
 enum.case CollectedClientData.Failure.malformedChallenge :: case malformedChallenge
+enum.case PRFClientOutput.Failure.malformed :: case malformed
+enum.case PRFClientOutput.Failure.wrongLength(_:) :: case wrongLength(Int)
 enum.case RelyingParty.AlgorithmOffer.classicalOnly :: case classicalOnly
 enum.case RelyingParty.AlgorithmOffer.postQuantumFirst :: case postQuantumFirst
 enum.case RelyingParty.Failure.assertionSignatureInvalid :: case assertionSignatureInvalid
@@ -98,6 +101,10 @@ func.op Challenge.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowin
 func.op CollectedClientData.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
 func.op CollectedClientData.Failure.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
 func.op CredentialDescriptor.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op PRFClientOutput.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op PRFClientOutput.Failure.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op PRFInput.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
+func.op PRFOutput.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
 func.op PublicKeyCredentialCreationOptions.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
 func.op PublicKeyCredentialCreationOptions.==(_:_:) :: static func == (lhs: PublicKeyCredentialCreationOptions, rhs: PublicKeyCredentialCreationOptions) -> Bool
 func.op PublicKeyCredentialRequestOptions.!=(_:_:) :: static func != (lhs: borrowing Self, rhs: borrowing Self) -> Bool
@@ -121,6 +128,8 @@ init COSEPublicKey.init(from:) :: init(from decoder: any Decoder) throws
 init Challenge.init(_:) :: init(_ bytes: [UInt8])
 init CollectedClientData.init(_:) :: init(_ bytes: [UInt8]) throws
 init CredentialDescriptor.init(_:) :: init(_ id: [UInt8])
+init PRFClientOutput.init(clientExtensionResults:) :: init(clientExtensionResults: [UInt8]) throws(Failure)
+init PRFInput.init(first:second:) :: init(first: [UInt8], second: [UInt8]? = nil)
 init RegisteredCredential.init(from:) :: init(from decoder: any Decoder) throws
 init RegisteredCredential.init(id:publicKey:signCount:isBackupEligible:isBackedUp:aaguid:attestationFormat:) :: init(id: [UInt8], publicKey: COSEPublicKey, signCount: UInt32, isBackupEligible: Bool, isBackedUp: Bool, aaguid: [UInt8], attestationFormat: String)
 init RegistrationResponse.init(clientDataJSON:attestationObject:) :: init(clientDataJSON: [UInt8], attestationObject: [UInt8])
@@ -135,7 +144,9 @@ method COSEPublicKey.Algorithm.encode(to:) :: func encode(to encoder: any Encode
 method COSEPublicKey.Algorithm.hash(into:) :: func hash(into hasher: inout Hasher)
 method CredentialDescriptor.encode(to:) :: func encode(to encoder: any Encoder) throws
 method PublicKeyCredentialCreationOptions.encode(to:) :: func encode(to encoder: any Encoder) throws
+method PublicKeyCredentialCreationOptions.requestingPRF() :: func requestingPRF() -> PublicKeyCredentialCreationOptions
 method PublicKeyCredentialRequestOptions.encode(to:) :: func encode(to encoder: any Encoder) throws
+method PublicKeyCredentialRequestOptions.evaluatingPRF(_:) :: func evaluatingPRF(_ input: PRFInput) -> PublicKeyCredentialRequestOptions
 method RelyingParty.authenticationOptions(challenge:allowing:userVerification:) :: func authenticationOptions(challenge: Challenge, allowing: [[UInt8]], userVerification: UserVerificationRequirement = .required) -> PublicKeyCredentialRequestOptions
 method RelyingParty.registrationOptions(for:challenge:excluding:userVerification:attachment:) :: func registrationOptions(for user: UserEntity, challenge: Challenge, excluding: [[UInt8]] = [], userVerification: UserVerificationRequirement = .required, attachment: AuthenticatorAttachment? = nil) -> PublicKeyCredentialCreationOptions
 method RelyingParty.verifyAuthentication(_:expecting:against:requiringUserVerification:counterPolicy:) :: func verifyAuthentication(_ response: AuthenticationResponse, expecting challenge: Challenge, against credential: RegisteredCredential, requiringUserVerification: Bool = true, counterPolicy: SignatureCounterPolicy = .refuseWhenStalled) throws -> VerifiedAuthentication
@@ -182,16 +193,28 @@ property CollectedClientData.origin :: let origin: String
 property CollectedClientData.raw :: let raw: [UInt8]
 property CollectedClientData.type :: let type: String
 property CredentialDescriptor.id :: let id: [UInt8]
+property PRFClientOutput.Failure.localizedDescription :: var localizedDescription: String { get }
+property PRFClientOutput.enabled :: let enabled: Bool?
+property PRFClientOutput.isEmpty :: var isEmpty: Bool { get }
+property PRFClientOutput.results :: let results: PRFOutput?
+property PRFInput.first :: let first: [UInt8]
+property PRFInput.second :: let second: [UInt8]?
+property PRFOutput.debugDescription :: var debugDescription: String { get }
+property PRFOutput.description :: var description: String { get }
+property PRFOutput.first :: let first: [UInt8]
+property PRFOutput.second :: let second: [UInt8]?
 property PublicKeyCredentialCreationOptions.algorithms :: let algorithms: [COSEPublicKey.Algorithm]
 property PublicKeyCredentialCreationOptions.attachment :: let attachment: AuthenticatorAttachment?
 property PublicKeyCredentialCreationOptions.challenge :: let challenge: [UInt8]
 property PublicKeyCredentialCreationOptions.excludeCredentials :: let excludeCredentials: [CredentialDescriptor]
 property PublicKeyCredentialCreationOptions.relyingParty :: let relyingParty: (id: String, name: String)
+property PublicKeyCredentialCreationOptions.requestsPRF :: var requestsPRF: Bool { get }
 property PublicKeyCredentialCreationOptions.timeout :: let timeout: Int
 property PublicKeyCredentialCreationOptions.user :: let user: UserEntity
 property PublicKeyCredentialCreationOptions.userVerification :: let userVerification: UserVerificationRequirement
 property PublicKeyCredentialRequestOptions.allowCredentials :: let allowCredentials: [CredentialDescriptor]
 property PublicKeyCredentialRequestOptions.challenge :: let challenge: [UInt8]
+property PublicKeyCredentialRequestOptions.prf :: var prf: PRFInput? { get }
 property PublicKeyCredentialRequestOptions.relyingPartyID :: let relyingPartyID: String
 property PublicKeyCredentialRequestOptions.timeout :: let timeout: Int
 property PublicKeyCredentialRequestOptions.userVerification :: let userVerification: UserVerificationRequirement
@@ -228,6 +251,9 @@ struct COSEPublicKey :: struct COSEPublicKey
 struct Challenge :: struct Challenge
 struct CollectedClientData :: struct CollectedClientData
 struct CredentialDescriptor :: struct CredentialDescriptor
+struct PRFClientOutput :: struct PRFClientOutput
+struct PRFInput :: struct PRFInput
+struct PRFOutput :: struct PRFOutput
 struct PublicKeyCredentialCreationOptions :: struct PublicKeyCredentialCreationOptions
 struct PublicKeyCredentialRequestOptions :: struct PublicKeyCredentialRequestOptions
 struct RegisteredCredential :: struct RegisteredCredential
@@ -245,4 +271,5 @@ type.property AuthenticatorData.minimumLength :: static let minimumLength: Int
 type.property CBOR.maximumNesting :: static let maximumNesting: Int
 type.property COSEPublicKey.Algorithm.classicalPreferenceOrder :: static let classicalPreferenceOrder: [Algorithm]
 type.property COSEPublicKey.Algorithm.preferenceOrder :: static var preferenceOrder: [Algorithm] { get }
+type.property PRFOutput.length :: static let length: Int
 type.property RelyingParty.defaultTimeout :: static let defaultTimeout: Int

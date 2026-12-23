@@ -81,6 +81,21 @@ public struct PublicKeyCredentialCreationOptions: Sendable, Equatable, Encodable
     public let attachment: AuthenticatorAttachment?
     /// How long the browser should wait, in milliseconds.
     public let timeout: Int
+    /// Whether the PRF extension is asked for (``requestingPRF()``). False unless asked.
+    public private(set) var requestsPRF: Bool = false
+
+    /// A copy that asks the browser whether the new credential supports the PRF extension.
+    ///
+    /// Encoded as `extensions: {prf: {}}`, the spec's registration form. The answer arrives as
+    /// ``PRFClientOutput/enabled``. No input is evaluated at registration: the spec notes that
+    /// not every authenticator can, so a relying party that needs a value asks during an
+    /// assertion instead.
+    /// - Returns: These options, asking for PRF.
+    public func requestingPRF() -> PublicKeyCredentialCreationOptions {
+        var copy = self
+        copy.requestsPRF = true
+        return copy
+    }
 
     /// Two option sets are equal when every field is; the tuple is compared by hand.
     public static func == (
@@ -90,12 +105,12 @@ public struct PublicKeyCredentialCreationOptions: Sendable, Equatable, Encodable
             && lhs.challenge == rhs.challenge && lhs.algorithms == rhs.algorithms
             && lhs.excludeCredentials == rhs.excludeCredentials
             && lhs.userVerification == rhs.userVerification && lhs.attachment == rhs.attachment
-            && lhs.timeout == rhs.timeout
+            && lhs.timeout == rhs.timeout && lhs.requestsPRF == rhs.requestsPRF
     }
 
     private enum CodingKeys: String, CodingKey {
         case rp, user, challenge, pubKeyCredParams, excludeCredentials
-        case authenticatorSelection, attestation, timeout
+        case authenticatorSelection, attestation, timeout, extensions
     }
     private enum PartyKeys: String, CodingKey { case id, name }
     private enum UserKeys: String, CodingKey { case id, name, displayName }
@@ -142,8 +157,15 @@ public struct PublicKeyCredentialCreationOptions: Sendable, Equatable, Encodable
         // person a consent screen for a disclosure that is then discarded.
         try container.encode("none", forKey: .attestation)
         try container.encode(timeout, forKey: .timeout)
+        if requestsPRF {
+            var extensions = container.nestedContainer(keyedBy: ExtensionKeys.self, forKey: .extensions)
+            _ = extensions.nestedContainer(keyedBy: ExtensionKeys.self, forKey: .prf)
+        }
     }
 }
+
+/// Member names under `extensions` (WebAuthn Level 3, section 10.1.4).
+private enum ExtensionKeys: String, CodingKey { case prf, eval, first, second }
 
 /// What the browser is asked to assert.
 public struct PublicKeyCredentialRequestOptions: Sendable, Equatable, Encodable {
@@ -157,9 +179,26 @@ public struct PublicKeyCredentialRequestOptions: Sendable, Equatable, Encodable 
     public let userVerification: UserVerificationRequirement
     /// How long the browser should wait, in milliseconds.
     public let timeout: Int
+    /// The PRF inputs to evaluate (``evaluatingPRF(_:)``). Nil unless asked.
+    public private(set) var prf: PRFInput? = nil
+
+    /// A copy that asks the authenticator to evaluate the PRF extension on `input`.
+    ///
+    /// Encoded as `extensions: {prf: {eval: {first, second?}}}`, each input base64url, which is
+    /// the form `PublicKeyCredential.parseRequestOptionsFromJSON` reads. The same inputs go to
+    /// every allowed credential; each credential still answers with its own value. The outputs
+    /// arrive in the client extension results; read them with ``PRFClientOutput``, and only
+    /// after the assertion has verified (see ``PRFOutput``).
+    /// - Parameter input: The inputs to evaluate.
+    /// - Returns: These options, evaluating `input`.
+    public func evaluatingPRF(_ input: PRFInput) -> PublicKeyCredentialRequestOptions {
+        var copy = self
+        copy.prf = input
+        return copy
+    }
 
     private enum CodingKeys: String, CodingKey {
-        case challenge, rpId, allowCredentials, userVerification, timeout
+        case challenge, rpId, allowCredentials, userVerification, timeout, extensions
     }
 
     /// Encodes to the WebAuthn JSON form.
@@ -170,5 +209,12 @@ public struct PublicKeyCredentialRequestOptions: Sendable, Equatable, Encodable 
         try container.encode(allowCredentials, forKey: .allowCredentials)
         try container.encode(userVerification, forKey: .userVerification)
         try container.encode(timeout, forKey: .timeout)
+        if let prf {
+            var extensions = container.nestedContainer(keyedBy: ExtensionKeys.self, forKey: .extensions)
+            var member = extensions.nestedContainer(keyedBy: ExtensionKeys.self, forKey: .prf)
+            var eval = member.nestedContainer(keyedBy: ExtensionKeys.self, forKey: .eval)
+            try eval.encode(Base64URL.encode(prf.first), forKey: .first)
+            try eval.encodeIfPresent(prf.second.map(Base64URL.encode), forKey: .second)
+        }
     }
 }
