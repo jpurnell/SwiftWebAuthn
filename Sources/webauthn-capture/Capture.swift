@@ -182,6 +182,12 @@ struct Capture {
                     request, party: party, session: session, origin: origin, output: output
                 )
 
+            case ("POST", "/prf/report"):
+                // The PRF probe's one line: presence, length and an 8-byte SHA-256 prefix, never
+                // the value. Printed so the operator does not have to copy it off the page.
+                write("  prf  " + String(decoding: request.body.prefix(200), as: UTF8.self))
+                return .html("ok")
+
             case ("POST", "/auth/result"):
                 return try await completeAuthentication(
                     request, party: party, session: session, origin: origin, output: output

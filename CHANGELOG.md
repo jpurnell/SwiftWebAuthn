@@ -7,6 +7,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `webauthn-capture` asks for the PRF extension (WebAuthn Level 3, section 10.1.4) in both
+  ceremonies and reports, for each one, whether a value came back, its length and the first 8
+  bytes of its SHA-256, never the value. The page keeps every step, and each line is also
+  printed on the tool's console. No library change.
+- **Hardware result, 2026-12-23, iCloud Keychain passkey in Safari on macOS 27:** registration
+  reported `prf.enabled = true`. Two assertions with the same input returned the same 32 bytes
+  (fingerprint `73333a5b30ba53e9`), and a different input returned different bytes
+  (`808793b275c1bd72`). This is the go-ahead for PRF support in the library, which VaultMCP's
+  restricted-tier unlock needs.
+- Not explained yet: input B returned the same fingerprint in an earlier run, before the
+  "capture" passkey was registered again under the same user handle. Either the second
+  registration kept the credential or its PRF secret, or it was never replaced. The credential
+  ID from the first run was overwritten, so it cannot be compared. To be checked when the
+  library tests use two distinct credentials.
+
 ## [1.0.0] — 2026-12-13
 
 The public API is frozen. **No source change since 0.5.3** apart from one documentation comment
