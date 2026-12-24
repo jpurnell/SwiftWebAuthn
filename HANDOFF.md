@@ -3,13 +3,15 @@
 **Active feature:** none in flight. Phases 1–3 of the roadmap are done: both ceremonies, both
 option sets, and the `SwiftIdentity` adapter. What remains is **evidence**, not code.
 
-**Last updated:** 2026-12-13. **1.0.0 is tagged** (see `project/summaries/2026-12-13_SwiftWebAuthn_1.0.0.md`
+**Last updated:** 2026-12-23. **1.1.0 is tagged and pushed**: the PRF extension, additive (see
+`project/summaries/2026-12-23_SwiftWebAuthn_1.1.0.md`). Its first consumer is SwiftPasskeyServer's
+approval, for VaultMCP's restricted tier. Before that, **1.0.0 was tagged** (see `project/summaries/2026-12-13_SwiftWebAuthn_1.0.0.md`
 for the tag, the gate output and what is still the owner's: the push and the consumer repins).
 The public API of both products is frozen (`project/api/`, `scripts/check-api.sh`, the Stability
 article in the DocC catalog). Between 0.5.3 and 1.0.0 only tests, docs and the API tooling changed.
 **Branch:** `main`, pushed to `github.com/jpurnell/SwiftWebAuthn` (**public**). Tags `0.1.0` to `0.5.3`
 are on origin; `1.0.0` is created locally and pushed by the owner (`git push origin main --follow-tags`).
-**State:** 216 tests on macOS (201 on Linux, where the macOS-only capture tool is excluded),
+**State (1.1.0):** 230 tests on macOS (215 on Linux), gate 0/0. **State at 1.0.0:** 216 tests on macOS (201 on Linux, where the macOS-only capture tool is excluded),
 `quality-gate --no-cache` 0 errors, 0 warnings. ML-DSA and ES384 are checked against OpenSSL
 vectors only: no authenticator capture, no external-bar run for them.
 **Depends on:** swift-crypto 5.2.0, SwiftSigning 1.0.0, swift-identity 1.0.0 (adapter only), all `from:`.

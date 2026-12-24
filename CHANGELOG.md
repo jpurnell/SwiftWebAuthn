@@ -7,6 +7,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-23
+
+A minor release: the PRF extension, for deriving a key from a passkey. Every change is additive
+against 1.0.0. 230 tests on macOS (215 on Linux, where the macOS-only capture tool is excluded).
+
 ### Added
 
 - **The PRF extension** (WebAuthn Level 3, section 10.1.4). Every change is additive; the 1.0
@@ -476,7 +481,8 @@ them skipped. Only the zero signature-counter path has met real hardware.
 
 The proposal came before the code, and the code came before this entry claimed anything.
 
-[Unreleased]: https://github.com/jpurnell/SwiftWebAuthn/compare/1.0.0...HEAD
+[Unreleased]: https://github.com/jpurnell/SwiftWebAuthn/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/jpurnell/SwiftWebAuthn/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.3...1.0.0
 [0.5.3]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.2...0.5.3
 [0.5.2]: https://github.com/jpurnell/SwiftWebAuthn/compare/0.5.1...0.5.2

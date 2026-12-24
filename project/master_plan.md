@@ -150,6 +150,14 @@ bytes and re-encoding a parsed structure produces different ones.
       symbols, `scripts/check-api.sh`), stored JSON pinned for all five algorithms, manifest policy and
       public-contract tests, Stability article, Linux built and tested; approved plan
       `project/plans/upcoming/OneZeroOnePager.md`
+- [x] **1.1.0 (2026-12-23)** — the PRF extension (WebAuthn Level 3, section 10.1.4), additive:
+      `evaluatingPRF(_:)` on request options, `requestingPRF()` on creation options,
+      `PRFClientOutput` and a redacted `PRFOutput`; 27 new symbols, no breaking change. Checked
+      on hardware first: an iCloud Keychain passkey in Safari on macOS 27 returned the same 32
+      bytes for the same input and different bytes for a different input. `evalByCredential`
+      is left out because nothing needs it yet. Wanted by VaultMCP's restricted-tier unlock,
+      through SwiftPasskeyServer's approval. Not explained yet: one input's output was the same
+      before and after the test passkey was registered again (see the CHANGELOG)
 - [x] Proposal approved 2026-09-08, all four open questions answered
 - [x] ADR-001 and ADR-002 recorded
 - [x] **CBOR subset decoder** — 22 tests, the refusals outnumbering the shapes
@@ -258,7 +266,7 @@ This principle is operationalized in the **Adversarial Review** step of `design_
 
 ---
 
-**Last Updated:** 2026-12-13 — 1.0.0 reconciled: Current Status gains the 1.0.0 item, the Linux-with-ML-DSA and consumer-migration items are struck through with what happened, SwiftSigning is 1.x in the technology stack, and the repository is recorded as public; previously: 2026-12-12 — 0.5.3 repinned to SwiftIdentity `from: "1.0.0"` and SwiftSigning `from: "1.0.0"` (no code change); previously: 2026-12-11 — 0.5.2 widened the SwiftIdentity range to `0.11.0..<2.0.0` so 1.0.0 resolves (no code change); previously: 2026-12-08 — 0.5.1 moved the SwiftSigning requirement to the 0.3 series (no other change); previously, reconciled for 0.5.0: SwiftSigning added to the technology
+**Last Updated:** 2026-12-23 — 1.1.0 reconciled: Current Status gains the 1.1.0 (PRF) item, with the hardware result and the unexplained re-registration result; README, CHANGELOG (dated, link definitions) and HANDOFF match; no roadmap item had promised PRF, so none is struck; previously: 2026-12-13 — 1.0.0 reconciled: Current Status gains the 1.0.0 item, the Linux-with-ML-DSA and consumer-migration items are struck through with what happened, SwiftSigning is 1.x in the technology stack, and the repository is recorded as public; previously: 2026-12-12 — 0.5.3 repinned to SwiftIdentity `from: "1.0.0"` and SwiftSigning `from: "1.0.0"` (no code change); previously: 2026-12-11 — 0.5.2 widened the SwiftIdentity range to `0.11.0..<2.0.0` so 1.0.0 resolves (no code change); previously: 2026-12-08 — 0.5.1 moved the SwiftSigning requirement to the 0.3 series (no other change); previously, reconciled for 0.5.0: SwiftSigning added to the technology
 stack with swift-crypto's new minimum; ML-DSA and `AlgorithmOffer` added to Key Types; decisions
 8 to 10 recorded; ML-DSA added to Current Status and four items to What's Next; the Future item
 that set a bar for ML-DSA struck through with a note that it shipped without the bar being met.
